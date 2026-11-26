@@ -1,0 +1,183 @@
+.directory-page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #17233b;
+  font-family: inherit;
+}
+
+.directory-header {
+  min-height: 76px;
+  padding: 16px 6%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: 0 2px 12px rgba(20, 40, 80, 0.06);
+}
+
+.directory-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #33476a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.directory-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #173d79;
+  font-weight: 800;
+}
+
+.directory-hero {
+  padding: 65px 20px;
+  text-align: center;
+  color: white;
+  background: linear-gradient(120deg, #173d79, #2878b9);
+}
+
+.student-hero {
+  background: linear-gradient(120deg, #126653, #25a17d);
+}
+
+.directory-hero > span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  opacity: 0.85;
+}
+
+.directory-hero h1 {
+  margin: 12px 0;
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.directory-hero p {
+  max-width: 620px;
+  margin: 0 auto 22px;
+  line-height: 1.7;
+  opacity: 0.92;
+}
+
+.directory-hero strong {
+  display: inline-block;
+  padding: 9px 17px;
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 30px;
+  font-size: 14px;
+}
+
+.directory-content {
+  max-width: 1150px;
+  margin: auto;
+  padding: 55px 22px 75px;
+}
+
+.directory-title {
+  margin-bottom: 28px;
+}
+
+.directory-title h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.directory-title p {
+  margin: 0;
+  color: #718096;
+}
+
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.directory-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid #e8edf5;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(30, 50, 90, 0.05);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.directory-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 13px 30px rgba(30, 50, 90, 0.1);
+}
+
+.directory-avatar {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: #1d5798;
+  background: #eaf2ff;
+  margin-bottom: 18px;
+}
+
+.student-avatar {
+  color: #13775e;
+  background: #e4f7ef;
+}
+
+.directory-number {
+  color: #8794a8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.directory-card h3 {
+  margin: 8px 0 5px;
+  font-size: 20px;
+}
+
+.directory-role {
+  margin: 0 0 20px;
+  color: #2874b5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.directory-details {
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+.directory-details p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0;
+  color: #59677d;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+  .directory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .directory-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .directory-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .directory-hero {
+    padding: 48px 18px;
+  }
+}
