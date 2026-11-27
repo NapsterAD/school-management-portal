@@ -1,0 +1,9 @@
+# Repository guide for coding agents
+
+Start with the [contributor handbook](docs/ai-ready/README.md). Use the [architecture guide](docs/ai-ready/ARCHITECTURE.md) before changing a route or the portal data model, and the [development guide](docs/ai-ready/DEVELOPMENT.md) before building or opening a pull request.
+
+- Use Node.js 22.12 or later on the 22.x line, install from the lockfile with `npm ci`, and run `npm run build` before submitting code changes. Use the development guide's smoke checks for the affected user journeys.
+- Work on a focused branch in a contributor fork. Target upstream `main` for review. Keep generated `dist/` changes out of feature PRs unless the work explicitly changes how the site is built or deployed.
+- Use fictional data in examples and tests. The portal uses browser-only demo authentication and storage. Keep real student, parent, and school account data out of this prototype and out of issues, PRs, logs, and screenshots.
+- Treat the [roadmap](docs/ai-ready/ROADMAP.md) as proposed work. Read the relevant issue and confirm current behavior in the source before implementing a roadmap item.
+- Record significant decisions and handoffs in the [project log](docs/ai-ready/PROJECT-LOG.md). Include what was checked, what remains open, and links to supporting issues or PRs when available.

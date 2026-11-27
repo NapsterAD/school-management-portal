@@ -1,0 +1,57 @@
+# Development roadmap
+
+The goal is a portal that families can use to find timely information and teachers can trust to record daily attendance. The current application is a client-side demo. The milestones below are proposed. Link each milestone to a GitHub issue or pull request when work starts and record the outcome in the project log.
+
+## Milestone 1 · Make changes easy to verify
+
+**Status** Setup instructions documented in this handbook. CI and the repository website link remain planned.
+
+- Match CI to the documented Node version. Add a pull-request build check that uses `npm ci` and also runs on pushes to upstream `main`.
+- Have a maintainer update the repository's public website link to the active deployment. Verify that the home, directory, and portal routes open directly and after refresh.
+- Document the build and smoke test results in each PR. Once the team agrees on the build check, upstream maintainers can decide whether to require it before merge.
+
+**Acceptance** A clean checkout installs and builds with the documented Node version. A test PR visibly reports its build result, and the repository homepage opens the active deployment. Check the public routes and both demo sign-in entry paths from the [development guide](DEVELOPMENT.md).
+
+## Milestone 2 · Make teacher attendance reliable on a phone
+
+**Status** Planned. Can start alongside Milestone 1.
+
+- Start students as **Unmarked** for a date with no saved records. Provide a deliberate **Mark all present** action and per-student overrides.
+- Show the class and date beside the roster. At phone width, keep each student and their attendance choices in view without horizontal scrolling.
+- Persist each mark under a stable key that includes the class, attendance date, and student ID. Reuse the demo's storage boundary and preserve existing demo data. Show success only after the write succeeds, and give a recovery path on failure.
+- Derive teacher counts from the recorded class instead of displaying hard-coded totals. Keep changes for each date separate and let a teacher correct a saved mark.
+
+**Acceptance** At 390 px, a teacher can find a student, mark them absent, save, and reopen attendance after navigation and reload to see the same mark. Saving a correction updates the same record. Switching dates shows the appropriate set of marks. Dashboard and roster counts agree.
+
+## Milestone 3 · Give parents a useful daily view
+
+**Status** Planned. Parent attendance depends on Milestone 2.
+
+- Define and review the relationship between a demo parent and their child before connecting parent attendance to teacher records. Use student IDs and the same saved attendance data to show current history for that child.
+- Put upcoming homework, fees with due dates, and time-sensitive announcements near the top of the parent overview. Clearly distinguish unpaid amounts, paid amounts, and unavailable receipts. Provide an actionable office contact while receipts are unavailable.
+- Provide clear empty and error states. Distinguish an unmarked day from an absence in the UI.
+
+**Acceptance** In the same browser, a teacher's saved mark appears in the linked demo parent's view after switching roles. A parent can identify the next homework deadline and any fee amount and due date. Missing attendance shows an understandable state.
+
+## Milestone 4 · Improve access and public navigation
+
+**Status** Planned. Can run in parallel with the attendance and parent work.
+
+- Fix the mobile header and anchor offsets, and use a clear portal sign-in entry with Parent and Teacher choices. Label the faculty directory clearly and give Student Resources actual calendars, forms, and learning links.
+- Associate sign-in fields with their visible labels and make sign-in help actionable. Give icon-only controls accessible names. Keep the closed mobile drawer out of the tab order.
+- On dialogs, move focus into the open dialog, support Escape, and return focus to the opener. Make errors and save states perceivable through assistive technology. Check normal text contrast against the [WCAG 2.2 AA threshold](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+- Unify school identity across the public pages and portal. Replace placeholder public information with approved copy and actionable contact links. Keep real roster details inside authorized views.
+
+**Acceptance** At 390 px and 200% zoom, a visitor can navigate to a homepage section and reach both sign-in choices. A keyboard user can use sign-in, the drawer, and the homework dialog with visible focus. Errors and confirmations are understandable, and reviewed normal text reaches 4.5:1 contrast.
+
+## Milestone 5 · Prepare for real school data
+
+**Status** Planned. Requires maintainer decisions and a separate production readiness review.
+
+- Agree on the backend, identity provider, hosting, data owner, and minimum student fields. Document how parent-child and teacher-class relationships are assigned and managed.
+- Use server-side authentication and authorization for each record and write action. Store attendance, assignments, and notices centrally. Test authorized and unauthorized access for each role with synthetic records.
+- Define how staff handle approved data, retention, backups, recovery, audit events, and support. Keep credentials and real student records out of the repository, demo browser storage, screenshots, and test data.
+
+**Acceptance** The maintainer approves a backend and privacy plan. Synthetic-data checks demonstrate that parents can see only their linked students, teachers can manage only assigned classes, and persisted data survives a new session in another browser. The team verifies recovery and support procedures before introducing real records.
+
+Use these entry points to locate the affected code. [Portal](../../src/Portal.jsx) · [Public home](../../src/Home.jsx) · [Routing](../../src/main.jsx) · [Deployment configuration](../../vercel.json)
