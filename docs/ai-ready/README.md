@@ -16,6 +16,7 @@ This handbook gives people and coding agents enough context to contribute to the
 | [Architecture](ARCHITECTURE.md) | Routes, source files, state and persistence, deployment, and where to make changes |
 | [Development](DEVELOPMENT.md) | Runtime, local commands, fork and PR workflow, and smoke checks |
 | [Roadmap](ROADMAP.md) | Goals, proposed milestones, dependencies, and acceptance criteria |
+| [Web and mobile UX reference](DESIGN-RESOURCES.md) | Audit findings, resources from Android Video Downloader, shared journeys, and platform checks |
 | [Project log](PROJECT-LOG.md) | Dated evidence, decisions still open, and a reusable handoff format |
 | [Agent guide](../../AGENTS.md) | The repository entry point for coding agents |
 

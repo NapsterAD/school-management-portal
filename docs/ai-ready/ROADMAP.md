@@ -1,6 +1,6 @@
 # Development roadmap
 
-The goal is a portal that families can use to find timely information and teachers can trust to record daily attendance. The current application is a client-side demo. The milestones below are proposed. Link each milestone to a GitHub issue or pull request when work starts and record the outcome in the project log.
+The goal is a portal that families can use to find timely information and teachers can trust to record daily attendance. The current application is a client-side demo. The milestones below are proposed. Link each milestone to a GitHub issue or pull request when work starts and record the outcome in the project log. Use the same journeys and state definitions when planning web and future app changes. [Web and mobile UX reference](DESIGN-RESOURCES.md)
 
 ## Milestone 1 · Make changes easy to verify
 

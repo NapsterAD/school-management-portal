@@ -12,6 +12,7 @@ Use this log for durable evidence, decisions, and handoffs. A commit or PR can c
 | 2026-11-28 | Browser review verified the `virid` homepage and both demo sign-ins. The old `lyart` link in GitHub’s About section returned a Vercel 404. At 390 px, the live home header obscured the About heading and the live attendance table required horizontal scrolling to reach Absent. The closed mobile portal menu also received keyboard focus off-screen. | [Working demo](https://school-management-portal-virid.vercel.app/portal) · [Home styles](../../src/home.css) · [Portal styles](../../src/style.css) |
 | 2026-11-28 | In a browser running the checked-in bundle locally, a teacher’s saved absence was lost after reload. The live deployment served the same asset filenames during review. The save test was performed locally. | [Teacher attendance handler](../../src/Portal.jsx#L64-L65) · [Checked-in bundle entry](../../dist/index.html) |
 | 2026-11-28 | This contributor handbook was prepared on a fork branch. | [Handbook index](README.md) |
+| 2026-11-28 | The design resource catalog and applied mobile reviews from Android Video Downloader informed a shared web and mobile UX reference. The guide records the school portal audit scope and proposed verification for each platform. | [Web and mobile UX reference](DESIGN-RESOURCES.md) |
 
 ## Decisions to record when agreed
 

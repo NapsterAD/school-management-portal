@@ -5,5 +5,6 @@ Start with the [contributor handbook](docs/ai-ready/README.md). Use the [archite
 - Use Node.js 22.12 or later on the 22.x line, install from the lockfile with `npm ci`, and run `npm run build` before submitting code changes. Use the development guide's smoke checks for the affected user journeys.
 - Work on a focused branch in a contributor fork. Target upstream `main` for review. Keep generated `dist/` changes out of feature PRs unless the work explicitly changes how the site is built or deployed.
 - Use fictional data in examples and tests. The portal uses browser-only demo authentication and storage. Keep real student, parent, and school account data out of this prototype and out of issues, PRs, logs, and screenshots.
+- For UI changes, use the [web and mobile UX reference](docs/ai-ready/DESIGN-RESOURCES.md) to check the journey, states, and platform acceptance criteria.
 - Treat the [roadmap](docs/ai-ready/ROADMAP.md) as proposed work. Read the relevant issue and confirm current behavior in the source before implementing a roadmap item.
 - Record significant decisions and handoffs in the [project log](docs/ai-ready/PROJECT-LOG.md). Include what was checked, what remains open, and links to supporting issues or PRs when available.
