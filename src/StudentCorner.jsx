@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { GraduationCap, BookOpen, Hash, Award, ArrowLeft } from 'lucide-react';
 import './corners.css';
@@ -31,6 +32,15 @@ export default function StudentCorner() {
       </section>
 
       <main className="directory-content">
+        <nav className="student-tabs">
+          <a href="/student-corner" className="student-tab active">
+            <GraduationCap size={19} /> Students
+          </a>
+          <a href="/learning" className="student-tab">
+            <BookOpen size={19} /> Learning
+          </a>
+        </nav>
+
         <div className="directory-title">
           <h2>Our Students</h2>
           <p>Student profiles and class information</p>
