@@ -2,7 +2,7 @@
 
 [Handbook home](README.md) · [Project board plan](PROJECT-BOARD.md) · [Development workflow](DEVELOPMENT.md)
 
-This guide defines how maintainers, collaborators, contributors, designers, and coding agents work in the repository. The goal is one visible owner, one source of truth, and a clear path from an idea to a reviewed pull request.
+Start with the [GitHub quick start](GITHUB-QUICK-START.md) for the everyday contribution steps. This guide covers how the team assigns work, reviews changes, and prepares releases.
 
 ## Current repository access
 
@@ -17,6 +17,13 @@ Access was checked on 28 November 2026.
 Write access allows direct branch updates in the upstream repository. The team should still protect `main`, use pull requests, and require review before merge.
 
 ## Roles and responsibilities
+
+| Team member | Owns |
+| --- | --- |
+| Priyanshu | Backend, permissions, data storage, and releases |
+| NapsterAD | Frontend, UI/UX, accessibility, and mobile design handoff |
+| Hari | Data definitions, fictional test datasets, reports, totals, and exports |
+| Manish | QA, bug reproduction, and verification of fixes on the affected devices |
 
 | Role | Responsibilities |
 | --- | --- |

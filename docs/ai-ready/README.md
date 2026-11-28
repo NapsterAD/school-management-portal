@@ -4,18 +4,17 @@ This handbook gives people and coding agents enough context to contribute to the
 
 ## Start here
 
-1. Read the [architecture guide](ARCHITECTURE.md) to find the route, component, and data involved in your change.
-2. Follow the [development guide](DEVELOPMENT.md) to start the app, run a build, and smoke-test both roles. Demo credentials are in the [project README](../../README.md#demo-portal-credentials).
-3. Use the [collaboration guide](COLLABORATION.md) and [project-board plan](PROJECT-BOARD.md) to create or select an assigned issue with a clear priority, area, and acceptance criteria.
-4. Check the [roadmap](ROADMAP.md) and [upstream issues](https://github.com/Priyanshu-Sinha176/school-management-portal/issues) before starting, so your work has a clear scope and acceptance criteria.
-5. Submit a focused change through your fork and document the result in the PR. Use the [project log](PROJECT-LOG.md) for decisions and handoffs that should outlast the PR.
+1. Follow [Your first contribution](GITHUB-QUICK-START.md) to pick an issue, create a branch, and open a pull request.
+2. Paste the [AI task context template](AI-CONTEXT-TEMPLATE.md) into your coding assistant when you want help planning, implementing, or preparing a PR.
+3. Use the [architecture guide](ARCHITECTURE.md) to locate the code, and the [development guide](DEVELOPMENT.md) to run and test it. Demo sign-in details are in the [project README](../../README.md#demo-portal-credentials).
+4. Record decisions and handoffs that should outlast the PR in the [project log](PROJECT-LOG.md).
 
 ## Project references
 
 | Reference | What you’ll find |
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Routes, source files, state and persistence, deployment, and where to make changes |
-| [Development](DEVELOPMENT.md) | Runtime, local commands, fork and PR workflow, and smoke checks |
+| [Development](DEVELOPMENT.md) | Runtime, local commands, branch workflow, and smoke checks |
 | [Collaboration](COLLABORATION.md) | Access, roles, issue types, assignment rules, review expectations, and delivery workflow |
 | [Project board](PROJECT-BOARD.md) | Board fields, views, automation rules, status definitions, and prepared task backlog |
 | [Roadmap](ROADMAP.md) | Goals, proposed milestones, dependencies, and acceptance criteria |

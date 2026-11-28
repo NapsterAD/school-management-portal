@@ -17,7 +17,17 @@
 
 ## Contribute through an issue and pull request
 
-Start with a focused issue or an agreed change. Use the structured issue forms and follow the [collaboration guide](COLLABORATION.md) for assignment, labels, project status, and review. In this example, `origin` is the NapsterAD fork. Use the URL for your own fork if you are contributing from a different account.
+Use the [GitHub Desktop quick start](GITHUB-QUICK-START.md) if you're new to Git. From a clone of the shared repository, contributors with write access can run these commands to start a task.
+
+```sh
+git switch main
+git pull --ff-only origin main
+git switch -c docs/describe-your-change
+```
+
+After editing, checking, and committing only the task files, run `git push -u origin docs/describe-your-change`. Open a PR into `main` on GitHub.
+
+If you use a fork, `origin` is your copy. The following example uses the NapsterAD fork. Replace that URL with your own fork URL when setting up a new clone.
 
 ```sh
 git clone https://github.com/NapsterAD/school-management-portal.git
