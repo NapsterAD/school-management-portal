@@ -36,6 +36,12 @@ Write access allows direct branch updates in the upstream repository. The team s
 
 One person can hold more than one role. An issue still needs one accountable assignee.
 
+## Team whiteboard
+
+Use the team's Miro board for sketches, user flows, and planning. Ask for the board link or an invitation in the private team Discord channel if you need access.
+
+When the team agrees on a change, summarize the decision and acceptance criteria in the GitHub issue. Include a shareable sketch or a short description so teammates and coding assistants can work from the issue.
+
 ## Working agreements
 
 - Create an issue before substantial work begins. Small typo fixes can use a direct pull request.

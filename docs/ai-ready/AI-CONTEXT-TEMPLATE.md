@@ -2,6 +2,8 @@
 
 Open this repository in your coding assistant, then copy the prompt below into a new chat and fill in the square brackets. The goal and expected behavior are enough for a first draft. Add an issue link, route, screenshot, or error when you have one. Use fictional records and redact secrets from logs and images.
 
+If a design lives on the [team whiteboard](COLLABORATION.md#team-whiteboard), include a shareable screenshot or summarize the relevant decision in the prompt.
+
 ## Copy this prompt
 
 ```text
