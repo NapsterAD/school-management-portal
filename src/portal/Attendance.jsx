@@ -1,0 +1,240 @@
+import React, { useState } from 'react';
+import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck } from 'lucide-react';
+import {
+  ATTENDANCE_STATES,
+  DEMO_CLASS_ID,
+  applyAttendanceChanges,
+  formatAttendanceDate,
+  getClassStudents,
+  getParentAttendance,
+  getSavedMarks,
+  getSchoolDate,
+  getStudentMark,
+  summarizeMarks,
+} from './attendance.js';
+import './attendance.css';
+
+function AttendanceStat({ label, value, tone }) {
+  return (
+    <div className="attendance-stat" data-tone={tone}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function StudentMark({ student, mark, onChange }) {
+  return (
+    <li className="attendance-student">
+      <div className="attendance-student-name">
+        <strong>{student.name}</strong>
+        <span>Student ID {student.id}</span>
+      </div>
+      <fieldset className="attendance-options">
+        <legend className="attendance-sr-only">Attendance for {student.name}</legend>
+        {ATTENDANCE_STATES.map(option => (
+          <label className="attendance-choice" key={option}>
+            <input
+              type="radio"
+              name={`attendance-${student.id}`}
+              value={option}
+              checked={mark === option}
+              onChange={() => onChange(option)}
+            />
+            <span data-mark={option.toLowerCase()}>
+              {mark === option && <Check size={13} aria-hidden="true" />} {option}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    </li>
+  );
+}
+
+function TeacherAttendance({ data, update, today }) {
+  const [date, setDate] = useState(today);
+  const [drafts, setDrafts] = useState({});
+  const [feedback, setFeedback] = useState(null);
+
+  const classId = DEMO_CLASS_ID;
+  const students = getClassStudents(data, classId);
+  const savedMarks = getSavedMarks(data, classId, date);
+  const draft = drafts[date] ?? {};
+  const changes = Object.fromEntries(students.filter(({ id }) =>
+    draft[id] && draft[id] !== getStudentMark(savedMarks, id),
+  ).map(({ id }) => [id, draft[id]]));
+  const currentMarks = { ...savedMarks, ...changes };
+  const summary = summarizeMarks(students, currentMarks);
+  const dirty = Object.keys(changes).length > 0;
+  const saveFailed = feedback?.kind === 'error';
+
+  function editMarks(edits) {
+    setDrafts(previous => {
+      const next = { ...previous[date] };
+      for (const [studentId, mark] of Object.entries(edits)) {
+        if (mark === getStudentMark(savedMarks, studentId)) delete next[studentId];
+        else next[studentId] = mark;
+      }
+      return { ...previous, [date]: next };
+    });
+    setFeedback(null);
+  }
+
+  function changeDate(value) {
+    if (!value) return;
+    setDate(value);
+    setFeedback(null);
+  }
+
+  function moveDate(days) {
+    const day = new Date(date + 'T12:00:00+05:30');
+    day.setUTCDate(day.getUTCDate() + days);
+    changeDate(getSchoolDate(day));
+  }
+
+  function save(event) {
+    event.preventDefault();
+    if (!dirty) return;
+
+    const saved = update('attendanceRecords', records => applyAttendanceChanges(records, classId, date, changes));
+    if (saved) {
+      setDrafts(previous => {
+        const remaining = { ...previous };
+        delete remaining[date];
+        return remaining;
+      });
+      setFeedback({ kind: 'success', message: `Attendance saved for Class ${classId}.` });
+      return;
+    }
+
+    setFeedback({ kind: 'error', message: 'Attendance could not be saved. Your marks are still here. Check your browser storage settings and retry.' });
+  }
+
+  return (
+    <section className="panel attendance-page" aria-labelledby="attendance-roster-title">
+      <header className="attendance-header">
+        <div>
+          <p className="attendance-kicker">Class {classId}</p>
+          <h2 id="attendance-roster-title">Class attendance</h2>
+          <p className="attendance-date-line">
+            <CalendarDays size={16} aria-hidden="true" />
+            <time dateTime={date}>{formatAttendanceDate(date, 'full')}</time>
+          </p>
+        </div>
+        <div className="attendance-date-field">
+          <label htmlFor="attendance-date">Attendance date</label>
+          <div className="attendance-date-controls">
+            <button type="button" aria-label="Previous day" onClick={() => moveDate(-1)}>
+              <ChevronLeft size={19} aria-hidden="true" />
+            </button>
+            <input
+              id="attendance-date"
+              type="date"
+              value={date}
+              onInput={event => changeDate(event.currentTarget.value)}
+            />
+            <button type="button" aria-label="Next day" onClick={() => moveDate(1)}>
+              <ChevronRight size={19} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <dl className="attendance-summary">
+        <AttendanceStat label="Present" value={summary.present} tone="present" />
+        <AttendanceStat label="Absent" value={summary.absent} tone="absent" />
+        <AttendanceStat label="Unmarked" value={summary.unmarked} />
+        <AttendanceStat label="Students" value={summary.total} />
+      </dl>
+
+      <form onSubmit={save}>
+        <div className="attendance-roster-header">
+          <div>
+            <h3>Students</h3>
+            <p>Choose a mark for each student. Unmarked students are excluded from recorded attendance.</p>
+          </div>
+          <button
+            className="attendance-action attendance-action-secondary"
+            type="button"
+            onClick={() => {
+              if (summary.present !== summary.total) {
+                editMarks(Object.fromEntries(students.map(({ id }) => [id, 'Present'])));
+              }
+            }}
+            aria-disabled={summary.present === summary.total}
+          >
+            <ClipboardCheck size={17} aria-hidden="true" /> Mark all present
+          </button>
+        </div>
+
+        {students.length ? (
+          <ul className="attendance-roster">
+            {students.map(student => (
+              <StudentMark
+                key={student.id}
+                student={student}
+                mark={getStudentMark(currentMarks, student.id)}
+                onChange={mark => editMarks({ [student.id]: mark })}
+              />
+            ))}
+          </ul>
+        ) : <p className="attendance-empty">No students are assigned to this class yet.</p>}
+
+        <div className="attendance-save-bar">
+          <div>
+            <p className="attendance-feedback" role="status" aria-atomic="true">
+              {feedback?.kind === 'success' ? feedback.message : dirty && !saveFailed ? 'Changes ready to save.' : ''}
+            </p>
+            {saveFailed && <p className="attendance-save-error" role="alert">{feedback.message}</p>}
+            {!dirty && !feedback && <p className="attendance-hint">Choose a mark to save changes for this date.</p>}
+          </div>
+          <button className="attendance-action attendance-action-primary" type="submit" aria-disabled={!dirty}>
+            <CheckCircle2 size={18} aria-hidden="true" /> {saveFailed ? 'Retry save' : 'Save attendance'}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function ParentAttendance({ data }) {
+  const history = getParentAttendance(data);
+  const present = history.filter(({ status }) => status === 'Present').length;
+  const absent = history.filter(({ status }) => status === 'Absent').length;
+  const markedDays = present + absent;
+  const attendance = markedDays ? `${Math.round(present / markedDays * 100)}%` : '—';
+
+  return (
+    <section className="panel attendance-page" aria-labelledby="attendance-history-title">
+      <header className="attendance-header">
+        <div>
+          <h2 id="attendance-history-title">Attendance history</h2>
+          <p className="attendance-hint">Recorded attendance for your linked student.</p>
+        </div>
+      </header>
+
+      <dl className="attendance-summary attendance-summary-parent">
+        <AttendanceStat label="Attendance" value={attendance} />
+        <AttendanceStat label="Present" value={present} tone="present" />
+        <AttendanceStat label="Absent" value={absent} tone="absent" />
+      </dl>
+      {history.length ? (
+        <ul className="attendance-roster">
+          {history.map(({ date, subject, status }, index) => (
+            <li className="attendance-history-item" key={`${date}-${subject}-${index}`}>
+              <div>
+                <strong><time dateTime={date}>{formatAttendanceDate(date)}</time></strong>
+                <span>{subject}</span>
+              </div>
+              <span className="attendance-history-status" data-mark={status.toLowerCase()}>{status}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="attendance-empty">Attendance will appear here when the school records a mark.</p>}
+    </section>
+  );
+}
+
+export default function PortalAttendance({ data, teacher, update, today = getSchoolDate() }) {
+  return teacher ? <TeacherAttendance data={data} update={update} today={today} /> : <ParentAttendance data={data} />;
+}

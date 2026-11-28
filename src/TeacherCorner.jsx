@@ -1,57 +1,52 @@
 import React from 'react';
-import { GraduationCap, Mail, BookOpen, Award, ArrowLeft } from 'lucide-react';
+import { ArrowRight, GraduationCap, Mail } from 'lucide-react';
+import { PublicFooter, PublicHeader } from './Home.jsx';
+import { SCHOOL_EMAIL } from './school.js';
 import './corners.css';
 
-const teachers = [
-  { name: 'Teacher 1', subject: 'Mathematics', qualification: 'M.Sc., B.Ed.', experience: '8 Years', email: 'teacher1@school.com' },
-  { name: 'Teacher 2', subject: 'English', qualification: 'M.A., B.Ed.', experience: '6 Years', email: 'teacher2@school.com' },
-  { name: 'Teacher 3', subject: 'Science', qualification: 'M.Sc., B.Ed.', experience: '7 Years', email: 'teacher3@school.com' },
-  { name: 'Teacher 4', subject: 'Hindi', qualification: 'M.A., B.Ed.', experience: '5 Years', email: 'teacher4@school.com' },
-  { name: 'Teacher 5', subject: 'Social Studies', qualification: 'M.A., B.Ed.', experience: '9 Years', email: 'teacher5@school.com' },
-  { name: 'Teacher 6', subject: 'Computer Science', qualification: 'MCA', experience: '4 Years', email: 'teacher6@school.com' },
-  { name: 'Teacher 7', subject: 'Physics', qualification: 'M.Sc., B.Ed.', experience: '10 Years', email: 'teacher7@school.com' },
-  { name: 'Teacher 8', subject: 'Chemistry', qualification: 'M.Sc., B.Ed.', experience: '6 Years', email: 'teacher8@school.com' },
-  { name: 'Teacher 9', subject: 'Biology', qualification: 'M.Sc., B.Ed.', experience: '5 Years', email: 'teacher9@school.com' },
-  { name: 'Teacher 10', subject: 'Physical Education', qualification: 'B.P.Ed.', experience: '7 Years', email: 'teacher10@school.com' },
+const faculty = [
+  { name: 'Mr. Arjun Mehta', subject: 'Mathematics', responsibility: 'Class teacher · 8-A' },
+  { name: 'Ms. Priya Sharma', subject: 'Science' },
+  { name: 'Mrs. Neha Roy', subject: 'English' },
+  { name: 'Mr. Kabir Das', subject: 'History' },
 ];
 
 export default function TeacherCorner() {
   return (
-    <div className="directory-page">
-      <header className="directory-header">
-        <a href="/" className="directory-back"><ArrowLeft size={18} /> Back to Home</a>
-        <div className="directory-brand"><GraduationCap size={30} /> YOUR SCHOOL NAME</div>
-      </header>
-
-      <section className="directory-hero teacher-hero">
-        <span>OUR FACULTY</span>
-        <h1>Teacher Corner</h1>
-        <p>Meet our dedicated teachers who guide, support and inspire our students every day.</p>
-        <strong>{teachers.length} Faculty Members</strong>
-      </section>
-
-      <main className="directory-content">
-        <div className="directory-title">
-          <h2>Meet Our Teachers</h2>
-          <p>Teacher profiles and academic information</p>
-        </div>
-
-        <div className="directory-grid">
-          {teachers.map((teacher, index) => (
-            <article className="directory-card" key={teacher.name}>
-              <div className="directory-avatar"><GraduationCap size={30} /></div>
-              <span className="directory-number">FACULTY MEMBER {index + 1}</span>
-              <h3>{teacher.name}</h3>
-              <p className="directory-role">{teacher.subject} Teacher</p>
-              <div className="directory-details">
-                <p><BookOpen size={16} /> {teacher.qualification}</p>
-                <p><Award size={16} /> {teacher.experience} Experience</p>
-                <p><Mail size={16} /> {teacher.email}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+    <div className="school-site directory-page">
+      <PublicHeader route="/teacher-corner" />
+      <main id="main-content" tabIndex={-1}>
+        <section className="directory-hero" aria-labelledby="faculty-heading">
+          <div className="site-section-inner">
+            <a className="directory-back" href="/">School homepage</a>
+            <h1 id="faculty-heading">Faculty</h1>
+            <p>Meet the sample teaching team and find out who teaches each subject.</p>
+          </div>
+        </section>
+        <section className="directory-content" aria-label="Teaching team">
+          <ul className="directory-grid">
+            {faculty.map(teacher => (
+              <li className="directory-card" key={teacher.name}>
+                <span className="site-card-icon"><GraduationCap size={22} aria-hidden="true" /></span>
+                <h2>{teacher.name}</h2>
+                <p className="directory-role">{teacher.subject}</p>
+                {teacher.responsibility && <p>{teacher.responsibility}</p>}
+              </li>
+            ))}
+          </ul>
+          <div className="directory-contact">
+            <Mail size={22} aria-hidden="true" />
+            <div>
+              <h2>Need to contact a teacher?</h2>
+              <p>The school office can direct your enquiry to the right member of staff.</p>
+            </div>
+            <a className="directory-action" href={'mailto:' + SCHOOL_EMAIL}>
+              Email the school office <ArrowRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
       </main>
+      <PublicFooter />
     </div>
   );
 }

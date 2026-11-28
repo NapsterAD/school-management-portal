@@ -1,32 +1,48 @@
 # School Website + Teacher/Parent Portal
 
-A React + Vite school website built around the uploaded `teacher-student-portal.zip` project.
+A React + Vite school website built around the uploaded `teacher-student-portal.zip` project. [Live demo](https://school-management-portal-virid.vercel.app/)
+
+For the project structure, development workflow, proposed implementation plan, and project history, start with the [contributor handbook](docs/ai-ready/README.md).
 
 ## Pages
-- `/` — public school homepage with About, Academics, Teacher Corner, Student Corner, notices, achievements and contact sections.
-- `/portal?role=teacher` — existing teacher dashboard from the uploaded project.
-- `/portal` — existing parent dashboard from the uploaded project.
-- `/student-corner` — student-facing starter page with resource and notice sections.
+
+- `/` — Public school homepage with dated notices, admissions, academics, school activities, and office contact information.
+- `/teacher-corner` — Faculty directory.
+- `/student-corner` — Student resources, including a sample study planner and school notices.
+- `/learning` — Learning hub with class notes, assignments, study materials, and educational resources.
+- `/portal` — Portal sign-in with Parent selected by default.
+- `/portal?role=teacher` — Portal sign-in with Teacher selected by default.
 
 ## Run locally
-1. Install Node.js 18+.
-2. Open a terminal in this project folder.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open the local URL printed by Vite (usually http://localhost:5173).
+
+Use Node.js 22.12.0 or later on the Node 22 release line. Run these commands from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite, usually `http://localhost:5173`. For build, preview, and smoke checks, see the [development guide](docs/ai-ready/DEVELOPMENT.md).
 
 ## Demo portal credentials
-**Parent**
-- Email: `parent@northstar.edu`
-- Password: `parent123`
 
-**Teacher**
-- Email: `teacher@northstar.edu`
-- Password: `teacher123`
+Select a role and click **Use demo credentials**, or enter the sample details below.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Parent | `parent@northstar.edu` | `parent123` |
+| Teacher | `teacher@northstar.edu` | `teacher123` |
+
+In the teacher demo, select a school date, mark the class, and save. Marks are stored by class, date, and student on the current browser and origin. Sign in as Parent in the same browser to see the linked demo student's saved marks alongside earlier sample attendance history.
+
+## Contributing and project management
+
+Start substantial changes with a structured issue. The repository includes design, bug, and accessibility issue forms with `NapsterAD` as the default assignee, a pull-request template, review ownership, and a defined project-board workflow.
+
+Read the [collaboration guide](docs/ai-ready/COLLABORATION.md) for roles, assignments, review rules, and branch protection. Use the [project-board plan](docs/ai-ready/PROJECT-BOARD.md) for fields, statuses, automation, and the prepared task backlog.
 
 ## Important notes
-The uploaded ZIP contained a Parent and Teacher demo portal (including attendance, homework, results, fees, announcements and a student directory). It did not contain a separate student login/dashboard. The Student Corner added here is therefore a starter information page, not a student-authenticated dashboard.
 
-The portal is a front-end prototype. Authentication is demo-only, data is stored in the current browser using localStorage, and no production database, cloud sync, payment gateway, or production security is connected. Replace demo authentication and localStorage with a secure backend before using real student information.
+The portal is a front-end prototype with demo authentication and browser-local storage. Use fictional records while developing or testing. A production release with real student information requires server-side authentication, authorization, and shared storage. [Architecture guide](docs/ai-ready/ARCHITECTURE.md)
 
-Replace `YOUR SCHOOL NAME`, sample names, contact details, statistics and sample notices with your school's actual information.
+Replace placeholder school branding, contact details, statistics, and notices with school-approved public content. Keep student records in authorized views once a production backend is available.

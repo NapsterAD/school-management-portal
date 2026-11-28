@@ -1,192 +1,155 @@
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, GraduationCap, Mail, School, Users } from 'lucide-react';
+import { SCHOOL_EMAIL, SCHOOL_NAME } from '../school.js';
+import './portal-forms.css';
 
-import React, { useState } from 'react';
-import {
-  GraduationCap,
-  School,
-  UserRound,
-  LockKeyhole,
-  Mail,
-  ChevronRight,
-  ArrowUpRight,
-} from 'lucide-react';
+const accounts = {
+  parent: {
+    label: 'Parent',
+    email: 'parent@northstar.edu',
+    password: 'parent123',
+    name: 'Ritika Kumar',
+    Icon: Users,
+  },
+  teacher: {
+    label: 'Teacher',
+    email: 'teacher@northstar.edu',
+    password: 'teacher123',
+    name: 'Arjun Mehta',
+    Icon: GraduationCap,
+  },
+};
 
-export default function Login({ onLogin }) {
-  const [role, setRole] = useState(
-    new URLSearchParams(window.location.search).get('role') === 'teacher'
-      ? 'teacher'
-      : 'parent'
+export default function PortalLogin({ onLogin }) {
+  const [role, setRole] = useState(() =>
+    new URLSearchParams(window.location.search).get('role') === 'teacher' ? 'teacher' : 'parent',
   );
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [demoFilled, setDemoFilled] = useState(false);
+  const signIn = useRef(null);
+  const account = accounts[role];
 
-  const submit = (e) => {
-    e.preventDefault();
+  function chooseRole(value) {
+    setRole(value);
+    setEmail('');
+    setPassword('');
+    setError('');
+    setDemoFilled(false);
+  }
 
-    const valid =
-      role === 'parent'
-        ? email === 'parent@northstar.edu' && password === 'parent123'
-        : email === 'teacher@northstar.edu' && password === 'teacher123';
+  function useDemoCredentials() {
+    setEmail(account.email);
+    setPassword(account.password);
+    setError('');
+    setDemoFilled(true);
+    signIn.current?.focus();
+  }
 
-    if (!valid) {
-      setError('Please use the demo credentials shown below.');
+  function submit(event) {
+    event.preventDefault();
+    if (email.trim().toLowerCase() !== account.email || password !== account.password) {
+      setError(`Those details didn’t match the ${account.label.toLowerCase()} demo account. Use the demo credentials below and try again.`);
       return;
     }
-
-    onLogin({
-      role,
-      email,
-      name: role === 'parent' ? 'Ritika Kumar' : 'Arjun Mehta',
-    });
-  };
+    onLogin({ role, email: account.email, name: account.name });
+  }
 
   return (
-    <div className="login-wrap">
-      <div className="login-visual">
-        <div className="brand light">
-          <div className="brand-icon">
-            <School size={23} />
-          </div>
-          <div>
-            <b>northstar</b>
-            <small>INTERNATIONAL SCHOOL</small>
-          </div>
+    <main className="portal-login">
+      <header className="portal-login-brand">
+        <div className="portal-login-school">
+          <School size={24} aria-hidden="true" />
+          <span>{SCHOOL_NAME}</span>
         </div>
+        <a className="portal-login-back" href="/">
+          <ArrowLeft size={17} aria-hidden="true" /> Back to school website
+        </a>
+      </header>
 
-        <div className="visual-copy">
-          <span className="eyebrow">LEARN · GROW · ACHIEVE</span>
-          <h1>
-            Every great
-            <br />
-            journey starts
-            <br />
-            with <em>learning.</em>
-          </h1>
-          <p>
-            A connected school community, bringing students,
-            parents and teachers together.
-          </p>
-        </div>
+      <section className="portal-login-card" aria-labelledby="portal-login-heading">
+        <h1 id="portal-login-heading">Sign in to the school portal</h1>
+        <p>Choose your account type to continue.</p>
 
-        <div className="visual-bottom">
-          <span>✦ &nbsp; Inspiring excellence since 1998</span>
-          <span>Patna, Bihar</span>
-        </div>
-      </div>
+        <form className="portal-form" onSubmit={submit}>
+          <fieldset className="portal-role-fieldset">
+            <legend>Account type</legend>
+            <div className="portal-roles">
+              {Object.entries(accounts).map(([value, { label, Icon }]) => (
+                <label className="portal-role" key={value}>
+                  <input
+                    type="radio"
+                    name="portal-role"
+                    value={value}
+                    checked={role === value}
+                    onChange={() => chooseRole(value)}
+                  />
+                  <span>
+                    <Icon size={19} aria-hidden="true" />
+                    {label}
+                    {role === value && <Check className="portal-role-check" size={16} aria-hidden="true" />}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-      <div className="login-panel">
-        <div className="mobile-brand brand">
-          <div className="brand-icon">
-            <School size={21} />
-          </div>
-          <div>
-            <b>northstar</b>
-            <small>INTERNATIONAL SCHOOL</small>
-          </div>
-        </div>
-
-        <div className="login-card">
-          <span className="eyebrow">WELCOME BACK</span>
-          <h2>Sign in to your portal</h2>
-          <p className="muted">
-            Choose your account type to continue.
-          </p>
-
-          <div className="role-switch">
-            <button
-              className={role === 'parent' ? 'active' : ''}
-              onClick={() => {
-                setRole('parent');
+          <div className="portal-form-field">
+            <label htmlFor="portal-email">Email address</label>
+            <input
+              autoComplete="username"
+              id="portal-email"
+              name="email"
+              type="email"
+              value={email}
+              onChange={event => {
+                setEmail(event.target.value);
                 setError('');
+                setDemoFilled(false);
               }}
-            >
-              <UserRound size={17} /> Parent
-            </button>
-
-            <button
-              className={role === 'teacher' ? 'active' : ''}
-              onClick={() => {
-                setRole('teacher');
+              required
+            />
+          </div>
+          <div className="portal-form-field">
+            <label htmlFor="portal-password">Password</label>
+            <input
+              autoComplete="current-password"
+              id="portal-password"
+              name="password"
+              type="password"
+              value={password}
+              onChange={event => {
+                setPassword(event.target.value);
                 setError('');
+                setDemoFilled(false);
               }}
-            >
-              <GraduationCap size={18} /> Teacher
-            </button>
+              required
+            />
           </div>
 
-          <form onSubmit={submit}>
-            <label>Email address</label>
+          {error && <p className="portal-form-error" role="alert">{error}</p>}
+          <button className="portal-form-button portal-form-primary" type="submit" ref={signIn}>
+            Sign in as {account.label}
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </form>
 
-            <div className="input-wrap">
-              <Mail size={17} />
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-
-            <label>Password</label>
-
-            <div className="input-wrap">
-              <LockKeyhole size={17} />
-              <input
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-
-            {error && <div className="error">{error}</div>}
-
-            <button className="primary full" type="submit">
-              Sign in <ChevronRight size={17} />
-            </button>
-          </form>
-
-          <div className="demo-box">
-            <b>Demo access</b>
-
-            <div>
-              Email:{' '}
-              {role === 'parent'
-                ? 'parent@northstar.edu'
-                : 'teacher@northstar.edu'}
-            </div>
-
-            <div>
-              Password:{' '}
-              {role === 'parent' ? 'parent123' : 'teacher123'}
-            </div>
-
-            <button
-              onClick={() => {
-                setEmail(
-                  role === 'parent'
-                    ? 'parent@northstar.edu'
-                    : 'teacher@northstar.edu'
-                );
-
-                setPassword(
-                  role === 'parent' ? 'parent123' : 'teacher123'
-                );
-              }}
-            >
-              Use demo credentials <ArrowUpRight size={13} />
-            </button>
-          </div>
-
-          <p className="login-foot">
-            © 2026 Northstar International School · Need help?
-            Contact admin
+        <div className="portal-demo">
+          <strong>Try the {account.label.toLowerCase()} demo</strong>
+          <p>Explore the portal with sample records.</p>
+          <button className="portal-form-button portal-form-secondary" type="button" onClick={useDemoCredentials}>
+            Use demo credentials
+          </button>
+          <p className="portal-demo-feedback" role="status">
+            {demoFilled ? 'Demo credentials filled. Select Sign in to continue.' : ''}
           </p>
         </div>
-      </div>
-    </div>
+
+        <a className="portal-login-help" href={`mailto:${SCHOOL_EMAIL}`}>
+          <Mail size={17} aria-hidden="true" /> Contact the school office
+        </a>
+      </section>
+    </main>
   );
 }

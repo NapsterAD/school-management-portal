@@ -1,0 +1,85 @@
+name: Design or UX task
+description: Plan a journey, layout, visual, content, or usability improvement.
+title: "[Design]: "
+labels:
+  - enhancement
+assignees:
+  - NapsterAD
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional records and screenshots. Do not attach real student, parent, or staff information.
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired user outcome
+      description: What should the user understand or accomplish after this change?
+      placeholder: At 390 px, a teacher can mark every student without horizontal scrolling.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Public website
+        - Parent portal
+        - Teacher portal
+        - Shared portal shell
+        - Mobile app
+        - Design system
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - High
+        - Medium
+        - Low
+      default: 1
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior and evidence
+      description: Link screenshots, source, route, or prior review evidence.
+    validations:
+      required: true
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Design requirements
+      description: List hierarchy, components, responsive behavior, content, and interaction rules.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Write observable checks for desktop, mobile, keyboard, and relevant states.
+    validations:
+      required: true
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and open questions
+      description: Link blocks, missing approvals, or decisions needed before work starts.
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Data-safety check
+      options:
+        - label: This request and its attachments use fictional or approved public information.
+          required: true
