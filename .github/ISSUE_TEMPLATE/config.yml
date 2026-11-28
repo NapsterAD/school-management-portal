@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributor handbook
+    url: https://github.com/Priyanshu-Sinha176/school-management-portal/blob/main/docs/ai-ready/README.md
+    about: Read setup, collaboration, project-board, and implementation guidance before opening an issue.
+  - name: Development workflow
+    url: https://github.com/Priyanshu-Sinha176/school-management-portal/blob/main/docs/ai-ready/DEVELOPMENT.md
+    about: Find commands, checks, branch guidance, and verification steps.

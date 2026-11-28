@@ -1,479 +1,360 @@
-
-import React from 'react';
-
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  GraduationCap,
-  BookOpen,
-  Users,
-  CalendarDays,
-  Trophy,
   ArrowRight,
-  School,
-  Bell,
-  Phone,
+  BookOpen,
+  CalendarDays,
+  Clock3,
+  GraduationCap,
   Mail,
-  MapPin
+  MapPin,
+  Menu,
+  Phone,
+  School,
+  Trophy,
+  Users,
+  X,
 } from 'lucide-react';
-
+import SchoolBrand from './SchoolBrand.jsx';
+import {
+  SCHOOL_EMAIL,
+  SCHOOL_PHONE,
+  SCHOOL_PROFILE,
+  SCHOOL_TOWN,
+  schoolNotices,
+} from './school.js';
+import { useFragmentNavigation, useScrollInsets } from './scroll.js';
+import campusImage from './assets/northstar-campus.webp';
 import './home.css';
 
-// Sample teacher and student names
-const teachers = [
-  'Mrs. Anjali Sharma',
-  'Mr. Rahul Verma',
-  'Mrs. Priya Singh'
+const learningStages = [
+  { title: 'Primary education', description: 'Build confidence in reading, writing, and mathematics through guided practice.', Icon: BookOpen },
+  { title: 'Secondary education', description: 'Explore science, languages, and social studies through classwork and projects.', Icon: School },
+  { title: 'Senior secondary', description: 'Discuss subject choices and next steps with the school office.', Icon: GraduationCap },
 ];
 
-const students = [
-  'Aarav Kumar',
-  'Ananya Sharma',
-  'Rohan Singh'
+const noticeMonth = new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' });
+const publicSections = [
+  { id: 'events', label: 'Notices' },
+  { id: 'admissions', label: 'Admissions' },
+  { id: 'academics', label: 'Academics' },
+  { id: 'about', label: 'About' },
+  { id: 'corners', label: 'Resources' },
+  { id: 'contact', label: 'Contact' },
 ];
+const routeSections = new Map([
+  ['/teacher-corner', 'corners'],
+  ['/student-corner', 'corners'],
+  ['/learning', 'corners'],
+  ['/admissions', 'admissions'],
+  ['/calendar', 'events'],
+  ['/curriculum', 'academics'],
+  ['/contact', 'contact'],
+  ['/school-information', 'corners'],
+]);
+
+function useHomeScrollSpy(enabled, header) {
+  const [activeSection, setActiveSection] = useState(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const root = document.documentElement;
+    const sections = publicSections
+      .map(({ id }) => document.getElementById(id))
+      .filter(Boolean)
+      .reverse();
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+      const current = atBottom ? sections[0] : sections.find(section => section.getBoundingClientRect().top <= offset + 1);
+      setActiveSection(current?.id ?? null);
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(header.current);
+    observer.observe(document.body);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    schedule();
+
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('pageshow', schedule);
+    };
+  }, [enabled, header]);
+
+  return activeSection;
+}
+
+export function PublicHeader({ route = '/' }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const header = useRef(null);
+  const navigation = useRef(null);
+  const toggle = useRef(null);
+  const onHome = route === '/';
+  useScrollInsets(header);
+  useFragmentNavigation();
+  const homeSection = useHomeScrollSpy(onHome, header);
+  const activeSection = routeSections.get(route) ?? homeSection;
+  const sectionPrefix = onHome ? '#' : '/#';
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    navigation.current?.querySelector('a')?.focus({ preventScroll: true });
+
+    function handleOutsideClick(event) {
+      if (!header.current?.contains(event.target)) setMenuOpen(false);
+    }
+
+    function handleEscape(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        if (header.current?.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true });
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [menuOpen]);
+
+  return (
+    <header
+      className="site-nav"
+      ref={header}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+      }}
+    >
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <div className="site-nav-inner">
+        <SchoolBrand />
+
+        <nav id="school-navigation" className="site-navigation" aria-label="Main navigation" data-open={menuOpen} ref={navigation}>
+          {publicSections.map(({ id, label }) => (
+            <a
+              key={id}
+              href={sectionPrefix + id}
+              aria-current={id === activeSection ? 'location' : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="site-nav-actions">
+          <a className="ui-button ui-primary site-portal-btn" href="/portal">
+            Sign in <ArrowRight size={17} aria-hidden="true" />
+          </a>
+          <button
+            className="site-menu-toggle"
+            type="button"
+            ref={toggle}
+            aria-controls="school-navigation"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            onClick={() => setMenuOpen(open => !open)}
+          >
+            {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function PublicFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="site-section-inner site-footer-inner">
+        <SchoolBrand />
+        <nav className="site-footer-links" aria-label="School information">
+          <a href="/admissions">Admissions</a>
+          <a href="/calendar">Calendar</a>
+          <a href="/curriculum">Curriculum</a>
+          <a href="/contact">Contact</a>
+          <a href="/school-information">Public information</a>
+        </nav>
+        <div className="site-footer-meta">
+          <span>{SCHOOL_TOWN} · Demo school website</span>
+          <a href={'mailto:' + SCHOOL_EMAIL}>Email the office</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
 
 export default function Home() {
   return (
     <div className="school-site">
-
-      {/* ================= NAVIGATION ================= */}
-
-      <header className="site-nav">
-
-        <a className="site-brand" href="/">
-          <span className="brand-mark">
-            <GraduationCap size={27} />
-          </span>
-
-          <span>
-            <b>YOUR SCHOOL NAME</b>
-            <small>LEARN · GROW · SUCCEED</small>
-          </span>
-        </a>
-
-        <nav>
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#academics">Academics</a>
-          <a href="/teacher-corner">Teacher Corner</a>
-          <a href="/student-corner">Student Corner</a>
-          <a href="#contact">Contact</a>
-        </nav>
-
-        <a className="site-portal-btn" href="/portal">
-          School Portal <ArrowRight size={15} />
-        </a>
-
-      </header>
-
-
-      <main>
-
-        {/* ================= HERO SECTION ================= */}
-
-        <section className="site-hero" id="home">
-
+      <PublicHeader />
+      <main id="main-content" tabIndex={-1}>
+        <section className="site-hero" id="home" aria-labelledby="school-heading">
           <div className="hero-copy">
-
-            <span className="site-eyebrow">
-              WELCOME TO OUR SCHOOL
-            </span>
-
-            <h1>
-              Building Bright Futures Through Education
-            </h1>
-
-            <p>
-              A place where students learn, teachers inspire,
-              and dreams become reality. Explore our school
-              community and discover opportunities to grow.
-            </p>
-
+            <span className="site-eyebrow"><MapPin size={15} aria-hidden="true" /> {SCHOOL_TOWN}</span>
+            <h1 id="school-heading">Northstar <span>International School</span></h1>
+            <p>Find the latest school notices, admissions information, and learning resources for your family.</p>
+            <ul className="hero-facts" aria-label="School profile">
+              <li>{SCHOOL_PROFILE.board}</li>
+              <li>{SCHOOL_PROFILE.grades}</li>
+              <li>{SCHOOL_PROFILE.academicYear} admissions</li>
+            </ul>
             <div className="hero-actions">
-              <a className="site-primary" href="#about">
-                Discover Our School
+              <a className="ui-button ui-primary" href="#events">View school notices <ArrowRight size={18} aria-hidden="true" /></a>
+              <a className="ui-button ui-outline" href="/admissions">Explore admissions</a>
+            </div>
+          </div>
+          <img className="hero-media" src={campusImage} width="1280" height="960" fetchPriority="high" alt="Illustration of students walking across the Northstar school courtyard" />
+        </section>
+
+        <section className="site-section soft-section" id="events" tabIndex={-1} aria-labelledby="notices-heading">
+          <div className="site-section-inner">
+            <div className="site-section-heading-row">
+              <div className="site-section-head">
+                <h2 id="notices-heading">School notices</h2>
+                <p>School events, meetings and timetable updates.</p>
+              </div>
+              <a className="ui-button ui-outline" href="/calendar"><CalendarDays size={17} aria-hidden="true" /> Full calendar</a>
+            </div>
+            <ul className="site-notices">
+              {schoolNotices.map(notice => (
+                <li className="notice-row" key={notice.title}>
+                  <time className="notice-date" dateTime={notice.date}>
+                    <span aria-hidden="true"><strong>{Number(notice.date.slice(-2))}</strong>{noticeMonth.format(new Date(notice.date))}</span>
+                    <span className="visually-hidden">{notice.dateLabel}</span>
+                  </time>
+                  <div>
+                    <h3>{notice.title}</h3>
+                    <p>{notice.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="site-section" id="admissions" tabIndex={-1} aria-labelledby="admissions-heading">
+          <div className="site-section-inner site-admissions">
+            <span className="site-card-icon" aria-hidden="true"><GraduationCap size={26} /></span>
+            <div className="site-section-head">
+              <span className="site-status-label">{SCHOOL_PROFILE.admissionsStatus} · {SCHOOL_PROFILE.academicYear}</span>
+              <h2 id="admissions-heading">Admissions {SCHOOL_PROFILE.academicYear}</h2>
+              <p>Check entry grades, preparation steps, and how to ask the admissions team about a visit.</p>
+            </div>
+            <div className="site-admissions-actions">
+              <a className="ui-button ui-primary" href="/admissions">
+                View admissions <ArrowRight size={18} aria-hidden="true" />
               </a>
+              <a href={'mailto:' + SCHOOL_EMAIL + '?subject=Admissions%20enquiry'}>Email the office</a>
+            </div>
+          </div>
+        </section>
 
-              <a className="site-outline" href="/portal">
-                Explore Portal
+        <section className="site-section soft-section" id="academics" tabIndex={-1} aria-labelledby="academics-heading">
+          <div className="site-section-inner">
+            <div className="site-section-heading-row">
+              <div className="site-section-head">
+                <h2 id="academics-heading">Academics</h2>
+                <p>Learning opportunities for every stage.</p>
+              </div>
+              <a className="ui-button ui-outline" href="/curriculum">View curriculum <ArrowRight size={17} aria-hidden="true" /></a>
+            </div>
+            <div className="site-card-grid">
+              {learningStages.map(({ title, description, Icon }) => (
+                <article className="site-card" key={title}>
+                  <span className="site-card-icon"><Icon size={22} aria-hidden="true" /></span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="site-section" id="about" tabIndex={-1} aria-labelledby="about-heading">
+          <div className="site-section-inner site-about">
+            <div className="about-art" aria-hidden="true"><School size={88} /></div>
+            <div className="site-section-head">
+              <h2 id="about-heading">About Northstar</h2>
+              <p>Northstar brings students, teachers, and families together through classroom learning and school activities.</p>
+              <p>Find teaching teams in the faculty directory or help students prepare for classes with the resources below.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="site-section soft-section" id="corners" tabIndex={-1} aria-labelledby="resources-heading">
+          <div className="site-section-inner">
+            <div className="site-section-head">
+              <h2 id="resources-heading">Faculty and student resources</h2>
+            </div>
+            <div className="site-card-grid site-resource-grid">
+              <a className="site-card portal-card" href="/teacher-corner">
+                <span className="site-card-icon"><Users size={22} aria-hidden="true" /></span>
+                <h3>Faculty</h3>
+                <p>Meet the sample teaching team and find the school office contact.</p>
+                <strong>View faculty <ArrowRight size={16} aria-hidden="true" /></strong>
+              </a>
+              <a className="site-card portal-card" href="/student-corner">
+                <span className="site-card-icon"><BookOpen size={22} aria-hidden="true" /></span>
+                <h3>Student resources</h3>
+                <p>Find school dates, a weekly study planner, and learning materials.</p>
+                <strong>View student resources <ArrowRight size={16} aria-hidden="true" /></strong>
+              </a>
+              <a className="site-card portal-card" href="/learning">
+                <span className="site-card-icon"><GraduationCap size={22} aria-hidden="true" /></span>
+                <h3>Learning hub</h3>
+                <p>Browse learning materials, practice work, and educational resources.</p>
+                <strong>Open learning hub <ArrowRight size={16} aria-hidden="true" /></strong>
               </a>
             </div>
-
           </div>
-
         </section>
 
-
-        {/* ================= SCHOOL STATISTICS ================= */}
-
-        <section className="site-stats">
-
-          <div>
-            <b>500+</b>
-            <span>Students</span>
-          </div>
-
-          <div>
-            <b>35+</b>
-            <span>Teachers</span>
-          </div>
-
-          <div>
-            <b>20+</b>
-            <span>Years of Excellence</span>
-          </div>
-
-          <div>
-            <b>100%</b>
-            <span>Dedication</span>
-          </div>
-
-        </section>
-
-
-        {/* ================= ABOUT SCHOOL ================= */}
-
-        <section className="site-section" id="about">
-
-          <div className="site-section-head">
-            <span>ABOUT US</span>
-            <h2>Welcome to Our School</h2>
-            <p>
-              Education is the foundation of a successful future.
-            </p>
-          </div>
-
-          <div className="site-about">
-
-            <div className="about-art">
-              <School size={100} />
-            </div>
-
+        <section className="site-section" id="achievements" tabIndex={-1} aria-labelledby="achievements-heading">
+          <div className="site-section-inner achievement-callout">
+            <Trophy size={35} aria-hidden="true" />
             <div>
-              <h3>A Place to Learn and Grow</h3>
-
-              <p>
-                Our school is committed to providing quality
-                education, developing creativity, encouraging
-                discipline and building strong values among students.
-              </p>
-
-              <p>
-                We aim to create an environment where every
-                student feels motivated to learn and achieve
-                their dreams.
-              </p>
+              <h2 id="achievements-heading">School activities</h2>
+              <p>Find dates for school events, sports, and community activities in the notices.</p>
             </div>
-
+            <a className="ui-button ui-outline" href="#events"><CalendarDays size={17} aria-hidden="true" /> School notices</a>
           </div>
-
         </section>
 
-
-        {/* ================= ACADEMICS ================= */}
-
-        <section className="site-section soft-section" id="academics">
-
-          <div className="site-section-head">
-            <span>OUR ACADEMICS</span>
-            <h2>Education for Everyone</h2>
-            <p>Learning opportunities for every stage.</p>
-          </div>
-
-          <div className="site-card-grid">
-
-            {[
-              'Primary Education',
-              'Secondary Education',
-              'Senior Secondary'
-            ].map((course) => (
-
-              <article className="site-card" key={course}>
-                <BookOpen />
-
-                <h3>{course}</h3>
-
-                <p>
-                  Developing knowledge, confidence and skills
-                  for tomorrow.
-                </p>
-              </article>
-
-            ))}
-
-          </div>
-
-        </section>
-
-
-        {/* ================= QUICK ACCESS ================= */}
-
-        <section className="site-section" id="corners">
-
-          <div className="site-section-head">
-            <span>QUICK ACCESS</span>
-            <h2>Explore Our Corners</h2>
-            <p>Dedicated spaces for our school community.</p>
-          </div>
-
-          <div className="site-card-grid four">
-
-            <a
-              className="site-card portal-card"
-              href="/teacher-corner"
-            >
-              <Users />
-
-              <h3>Teacher Corner</h3>
-
-              <p>
-                Access teacher profiles, faculty information
-                and academic details.
-              </p>
-
-              <strong>
-                Visit Teacher Corner <ArrowRight size={15} />
-              </strong>
-            </a>
-
-
-            <a
-              className="site-card portal-card"
-              href="/student-corner"
-            >
-              <BookOpen />
-
-              <h3>Student Corner</h3>
-
-              <p>
-                Explore student profiles, class information
-                and school resources.
-              </p>
-
-              <strong>
-                Visit Student Corner <ArrowRight size={15} />
-              </strong>
-            </a>
-
-
-            <a
-              className="site-card portal-card"
-              href="#events"
-            >
-              <CalendarDays />
-
-              <h3>Events & Notices</h3>
-
-              <p>
-                Stay updated with school events and announcements.
-              </p>
-
-              <strong>
-                Explore Notices <ArrowRight size={15} />
-              </strong>
-            </a>
-
-
-            <a
-              className="site-card portal-card"
-              href="#achievements"
-            >
-              <Trophy />
-
-              <h3>Achievements</h3>
-
-              <p>
-                Celebrate the success of students and teachers.
-              </p>
-
-              <strong>
-                Explore Achievements <ArrowRight size={15} />
-              </strong>
-            </a>
-
-          </div>
-
-        </section>
-
-
-        {/* ================= OUR TEACHERS ================= */}
-
-        <section className="site-section soft-section">
-
-          <div className="site-section-head">
-            <span>OUR TEAM</span>
-            <h2>Meet Our Teachers</h2>
-            <p>Dedicated educators who inspire success.</p>
-          </div>
-
-          <div className="site-card-grid">
-
-            {teachers.map((teacher) => (
-
-              <article className="site-card person-card" key={teacher}>
-
-                <div className="person-icon">
-                  <Users />
-                </div>
-
-                <h3>{teacher}</h3>
-                <p>Faculty Member</p>
-
-              </article>
-
-            ))}
-
-          </div>
-
-        </section>
-
-
-        {/* ================= OUR STUDENTS ================= */}
-
-        <section className="site-section">
-
-          <div className="site-section-head">
-            <span>OUR STUDENTS</span>
-            <h2>Our Young Achievers</h2>
-            <p>Tomorrow's leaders start learning today.</p>
-          </div>
-
-          <div className="site-card-grid">
-
-            {students.map((student) => (
-
-              <article className="site-card person-card" key={student}>
-
-                <div className="person-icon student">
-                  <GraduationCap />
-                </div>
-
-                <h3>{student}</h3>
-                <p>Student</p>
-
-              </article>
-
-            ))}
-
-          </div>
-
-        </section>
-
-
-        {/* ================= NEWS & ANNOUNCEMENTS ================= */}
-
-        <section className="site-section soft-section" id="events">
-
-          <div className="site-section-head">
-            <span>WHAT'S HAPPENING</span>
-            <h2>Latest News & Announcements</h2>
-          </div>
-
-          <div className="notice-row">
-
-            <Bell />
-
-            <div>
-              <b>Annual Sports Day</b>
-              <p>
-                Get ready for our annual sports celebrations!
-              </p>
+        <section className="site-section soft-section" id="contact" tabIndex={-1} aria-labelledby="contact-heading">
+          <div className="site-section-inner">
+            <div className="site-section-head">
+              <h2 id="contact-heading">Contact the school office</h2>
+              <p>Ask about admissions, school information, or help with the portal.</p>
             </div>
-
-            <span>Upcoming</span>
-
-          </div>
-
-
-          <div className="notice-row">
-
-            <Bell />
-
-            <div>
-              <b>Parent-Teacher Meeting</b>
-              <p>
-                Meet our teachers to discuss student progress.
-              </p>
+            <ul className="contact-items">
+              <li><Mail size={21} aria-hidden="true" /><a href={'mailto:' + SCHOOL_EMAIL}>{SCHOOL_EMAIL}</a></li>
+              <li><Phone size={21} aria-hidden="true" /><a href={SCHOOL_PROFILE.phoneHref}>{SCHOOL_PHONE}</a></li>
+              <li><MapPin size={21} aria-hidden="true" /><span>{SCHOOL_PROFILE.address}</span></li>
+              <li><Clock3 size={21} aria-hidden="true" /><span>{SCHOOL_PROFILE.officeHours}</span></li>
+            </ul>
+            <div className="site-contact-actions">
+              <a className="ui-button ui-primary" href="/contact">Contact and directions <ArrowRight size={17} aria-hidden="true" /></a>
+              <a className="ui-button ui-outline" href="/school-information">Public information</a>
             </div>
-
-            <span>Notice</span>
-
           </div>
-
         </section>
-
-
-        {/* ================= ACHIEVEMENTS ================= */}
-
-        <section className="site-section" id="achievements">
-
-          <div className="achievement-callout">
-
-            <Trophy />
-
-            <h2>Every Achievement Matters!</h2>
-
-            <p>
-              Our students continue to shine in academics,
-              sports and beyond.
-            </p>
-
-          </div>
-
-        </section>
-
-
-        {/* ================= CONTACT ================= */}
-
-        <section className="site-contact" id="contact">
-
-          <div className="site-section-head">
-            <span>GET IN TOUCH</span>
-            <h2>Contact Our School</h2>
-          </div>
-
-          <div className="contact-items">
-
-            <div>
-              <MapPin />
-              <p>School Address, Your City, India</p>
-            </div>
-
-            <div>
-              <Phone />
-              <p>+91 98765 43210</p>
-            </div>
-
-            <div>
-              <Mail />
-              <p>school@example.com</p>
-            </div>
-
-          </div>
-
-        </section>
-
       </main>
-
-
-      {/* ================= FOOTER ================= */}
-
-      <footer className="site-footer">
-
-        <div>
-          <b>
-            <GraduationCap /> YOUR SCHOOL NAME
-          </b>
-
-          <p>
-            Inspiring young minds for a brighter tomorrow.
-          </p>
-        </div>
-
-        <span>
-          © 2026 Your School Name. All Rights Reserved.
-        </span>
-
-      </footer>
-
+      <PublicFooter />
     </div>
   );
 }

@@ -1,0 +1,10 @@
+# Default review ownership for the school portal.
+* @Priyanshu-Sinha176 @NapsterAD
+
+# Collaboration, workflow, and contributor documentation.
+/.github/ @NapsterAD
+/docs/ai-ready/ @NapsterAD
+
+# Product source and regression checks.
+/src/ @NapsterAD
+/tests/ @NapsterAD
