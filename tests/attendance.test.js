@@ -77,6 +77,22 @@ test('existing demo history loads and an explicit unmark supersedes the same dat
   assert.deepEqual(getParentAttendance(current), []);
 });
 
+test('staff activity initializes for older data and preserves the newest entries', () => {
+  const storage = makeStorage();
+  storage.setItem(STORAGE_KEY, JSON.stringify({ homework: [] }));
+  const legacy = readPortalData(storage);
+  assert.ok(Array.isArray(legacy.activity));
+
+  const updated = writePortalData('activity', items => [
+    { id: 'new-activity', text: 'Saved attendance for Class 8-A', date },
+    ...items,
+  ], storage);
+
+  assert.ok(updated);
+  assert.equal(updated.activity[0].id, 'new-activity');
+  assert.ok(updated.activity.length > 1);
+});
+
 test('the school day rolls over at midnight in Kolkata', () => {
   assert.equal(getSchoolDate(new Date('2026-11-27T18:29:59Z')), '2026-11-27');
   assert.equal(getSchoolDate(new Date('2026-11-27T18:30:00Z')), date);

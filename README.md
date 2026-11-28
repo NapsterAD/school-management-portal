@@ -20,6 +20,8 @@ For the project structure, development workflow, proposed implementation plan, a
 
 The public site was shaped by a [50-school Indian website benchmark](docs/ai-ready/SCHOOL-BENCHMARK.md). The full [interactive evidence report](docs/ai-ready/benchmarks/indian-school-websites-2026-11-28.html) contains each school, rank, official site, sampled pages, and observed public features.
 
+The Parent portal keeps the warm, spacious family presentation. The Teacher portal uses a denser professional staff mode with saved filters, searchable tables, CSV export, contextual attention items, bulk roster actions, and recent activity. Read the [staff UI guidelines](docs/ai-ready/STAFF-UI-GUIDELINES.md) before extending either workspace.
+
 ## Run locally
 
 Use Node.js 22.12.0 or later on the Node 22 release line. Run these commands from the repository root.

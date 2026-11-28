@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck } from 'lucide-react';
+import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Download, Search } from 'lucide-react';
 import {
   ATTENDANCE_STATES,
   DEMO_CLASS_ID,
@@ -12,6 +12,7 @@ import {
   getStudentMark,
   summarizeMarks,
 } from './attendance.js';
+import { downloadCsv, useStoredView } from './staffTools.js';
 import './attendance.css';
 
 function AttendanceStat({ label, value, tone }) {
@@ -53,6 +54,8 @@ function StudentMark({ student, mark, onChange }) {
 
 function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
   const [feedback, setFeedback] = useState(null);
+  const [view, setView] = useStoredView('northstar-teacher-attendance-view', 'all', ['all', 'unmarked', 'absent', 'present']);
+  const [query, setQuery] = useState('');
 
   const classId = DEMO_CLASS_ID;
   const students = getClassStudents(data, classId);
@@ -65,6 +68,19 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
   const summary = summarizeMarks(students, currentMarks);
   const dirty = Object.keys(changes).length > 0;
   const saveFailed = feedback?.kind === 'error';
+  const statusOrder = { Unmarked: 0, Absent: 1, Present: 2 };
+  const needle = query.trim().toLowerCase();
+  const visibleStudents = students
+    .filter((student) => {
+      const mark = getStudentMark(currentMarks, student.id);
+      const matchesView = view === 'all' || mark.toLowerCase() === view;
+      const matchesQuery = (student.name + ' ' + student.id).toLowerCase().includes(needle);
+      return matchesView && matchesQuery;
+    })
+    .sort((left, right) => {
+      const statusDifference = statusOrder[getStudentMark(currentMarks, left.id)] - statusOrder[getStudentMark(currentMarks, right.id)];
+      return statusDifference || left.roll - right.roll;
+    });
 
   function editMarks(edits) {
     setDrafts(previous => {
@@ -97,7 +113,11 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
     event.preventDefault();
     if (!dirty) return;
 
-    const saved = update('attendanceRecords', records => applyAttendanceChanges(records, classId, date, changes));
+    const saved = update(
+      'attendanceRecords',
+      records => applyAttendanceChanges(records, classId, date, changes),
+      `Saved attendance for Class ${classId} · ${formatAttendanceDate(date)}`,
+    );
     if (saved) {
       setDrafts(previous => {
         const remaining = { ...previous };
@@ -109,6 +129,24 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
     }
 
     setFeedback({ kind: 'error', message: 'Attendance could not be saved. Your marks are still here. Check your browser storage settings and retry.' });
+  }
+
+  function exportRoster() {
+    downloadCsv(
+      `attendance-${classId}-${date}.csv`,
+      visibleStudents.map(student => ({
+        name: student.name,
+        id: student.id,
+        roll: student.roll,
+        status: getStudentMark(currentMarks, student.id),
+      })),
+      [
+        { key: 'name', label: 'Student' },
+        { key: 'id', label: 'Student ID' },
+        { key: 'roll', label: 'Roll number' },
+        { key: 'status', label: 'Attendance' },
+      ],
+    );
   }
 
   return (
@@ -166,9 +204,31 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
           </button>
         </div>
 
-        {students.length ? (
+        <div className="staff-filterbar attendance-filterbar">
+          <label className="staff-filter-field">
+            <span>Show</span>
+            <select value={view} onChange={event => setView(event.currentTarget.value)}>
+              <option value="all">All students</option>
+              <option value="unmarked">Needs marking</option>
+              <option value="absent">Absent</option>
+              <option value="present">Present</option>
+            </select>
+          </label>
+          <label className="staff-search-field">
+            <span>Find a student</span>
+            <span><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} placeholder="Name or student ID" /></span>
+          </label>
+          <button className="staff-secondary-action" type="button" onClick={exportRoster}>
+            <Download size={16} aria-hidden="true" /> Export view
+          </button>
+          <span className="staff-view-count" role="status">{visibleStudents.length} of {students.length} shown</span>
+        </div>
+
+        {!students.length ? (
+          <p className="attendance-empty">No students are assigned to this class yet.</p>
+        ) : visibleStudents.length ? (
           <ul className="attendance-roster">
-            {students.map(student => (
+            {visibleStudents.map(student => (
               <StudentMark
                 key={student.id}
                 student={student}
@@ -177,7 +237,7 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
               />
             ))}
           </ul>
-        ) : <p className="attendance-empty">No students are assigned to this class yet.</p>}
+        ) : <p className="attendance-empty">No students match this view.</p>}
 
         <div className="attendance-save-bar" data-unsaved={dirty}>
           <div>

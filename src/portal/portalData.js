@@ -36,6 +36,10 @@ const seed = {
     { id: 'NS-1046', name: 'Reyansh Gupta', class: '8-A', roll: 16, attendance: '89%' },
     { id: 'NS-1047', name: 'Myra Das', class: '8-A', roll: 17, attendance: '97%' },
   ],
+  activity: [
+    { id: 'activity-1', text: 'Attendance register reviewed for Class 8-A', date: '2026-11-28' },
+    { id: 'activity-2', text: 'Homework due dates checked for the current week', date: '2026-11-28' },
+  ],
   fees: {
     tuition: 18000,
     transport: 3500,
@@ -56,7 +60,7 @@ export function readPortalData(storage) {
     if (!isRecord(stored)) return seed;
 
     const data = { ...seed, ...stored, fees: { ...seed.fees, ...stored.fees } };
-    for (const key of ['attendance', 'homework', 'results', 'announcements', 'students']) {
+    for (const key of ['attendance', 'homework', 'results', 'announcements', 'students', 'activity']) {
       if (!Array.isArray(stored[key])) data[key] = seed[key];
     }
     if (!isRecord(stored.attendanceRecords)) data.attendanceRecords = seed.attendanceRecords;

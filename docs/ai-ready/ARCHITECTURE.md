@@ -28,6 +28,7 @@ Public profile, contact, notice, and calendar values live in [school.js](../../s
 
 - [Login.jsx](../../src/portal/Login.jsx) owns role selection and demo sign-in. [PortalDialog.jsx](../../src/portal/PortalDialog.jsx) uses native dialogs for homework and announcements with keyboard dismissal and focus return.
 - [Dashboards.jsx](../../src/portal/Dashboards.jsx) owns both role dashboards and the parent fee view. [Attendance.jsx](../../src/portal/Attendance.jsx) owns the responsive teacher roster and parent attendance history.
+- [staffTools.js](../../src/portal/staffTools.js) owns saved staff views and CSV generation. The signed-in teacher shell adds `.portal-staff`; parent and public screens keep the family presentation.
 
 ## Portal state and data flow
 
@@ -36,6 +37,7 @@ Public profile, contact, notice, and calendar values live in [school.js](../../s
 3. [Portal.jsx](../../src/portal/Portal.jsx) writes attendance, homework, and announcement updates to localStorage before updating shared portal state or reporting success. A failed attendance save leaves the draft available to retry. Other tabs on the same origin refresh their demo data from storage events.
 4. [attendance.js](../../src/portal/attendance.js) stores marks by class, school date in `Asia/Kolkata`, and student ID. Each new date starts as **Unmarked**. The bulk action fills unmarked students and preserves existing marks. The open teacher session keeps draft marks and the selected date when navigating between portal screens. Dashboard counts use saved marks. The linked demo parent sees the sample student's records. New marks take precedence over legacy attendance history on the same date.
 5. Results and fee data are fixtures. The fee view directs receipt and payment questions to the school office.
+6. Successful teacher attendance, homework, and announcement writes append a short entry to the browser-local `activity` list. Staff tables and filters store their selected views under page-specific localStorage keys. CSV export is generated from the currently visible rows.
 
 When changing stored data, check both a fresh browser and a browser whose storage was populated by a previous build.
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRight, Bell, BookOpen, CalendarCheck, CheckCircle2, Ellipsis, GraduationCap,
+  ArrowUpRight, Bell, BookOpen, CalendarCheck, CheckCircle2, Download, Ellipsis, GraduationCap,
   LayoutDashboard, LogOut, Megaphone, Plus, Search, Users, Wallet, X,
 } from 'lucide-react';
 import SchoolBrand from '../SchoolBrand.jsx';
@@ -12,7 +12,8 @@ import {
   DEMO_CLASS_ID, formatAttendanceDate, getAttendanceSummary, getParentAttendance, getSchoolDate,
 } from './attendance.js';
 import { readPortalData, STORAGE_KEY, writePortalData } from './portalData.js';
-import { SCHOOL_EMAIL, SCHOOL_NAME } from '../school.js';
+import { downloadCsv, useStoredView } from './staffTools.js';
+import { SCHOOL_EMAIL, SCHOOL_NAME, SCHOOL_PROFILE } from '../school.js';
 import { useScrollInsets } from '../scroll.js';
 import './portal-shell.css';
 
@@ -140,10 +141,23 @@ function Portal() {
     return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
   }, [hasAttendanceDrafts]);
 
-  function update(key, value) {
+  function update(key, value, activityText) {
     const next = writePortalData(key, value);
     if (!next) return false;
-    setData(next);
+
+    if (activityText && user?.role === 'teacher') {
+      const withActivity = writePortalData('activity', items => [
+        {
+          id: crypto.randomUUID?.() ?? String(Date.now()),
+          text: activityText,
+          date: today,
+        },
+        ...items,
+      ].slice(0, 8));
+      setData(withActivity ?? next);
+    } else {
+      setData(next);
+    }
     return true;
   }
 
@@ -227,7 +241,7 @@ function Portal() {
       ? { id, title, subject: form.get('subject'), due: form.get('due'), status: 'Pending', teacher: user.name }
       : { id, title, body: form.get('body').trim(), date: today, by: user.name, tag: form.get('tag') || 'Notice' };
     const key = isHomework ? 'homework' : 'announcements';
-    if (!update(key, (items) => [record, ...items])) {
+    if (!update(key, (items) => [record, ...items], isHomework ? `Assigned homework: ${title}` : `Published notice: ${title}`)) {
       setFormError('The browser could not save this change. Your entries are still here. Try again.');
       return;
     }
@@ -238,7 +252,7 @@ function Portal() {
 
   function removeHomework(assignment) {
     const index = data.homework.findIndex((item) => item.id === assignment.id);
-    if (!update('homework', (items) => items.filter((item) => item.id !== assignment.id))) {
+    if (!update('homework', (items) => items.filter((item) => item.id !== assignment.id), `Removed homework: ${assignment.title}`)) {
       setFeedback({ error: true, text: 'Homework could not be removed. Try again.' });
       return;
     }
@@ -253,7 +267,7 @@ function Portal() {
     if (!update('homework', (items) => {
       if (items.some((item) => item.id === assignment.id)) return items;
       return items.toSpliced(Math.max(0, index), 0, assignment);
-    })) {
+    }, `Restored homework: ${assignment.title}`)) {
       setFeedback({ error: true, text: 'Homework could not be restored. Try again.' });
       return;
     }
@@ -272,11 +286,11 @@ function Portal() {
   const title = navigation.find(([id]) => id === page)?.[1] ?? 'Overview';
   const role = teacher ? 'Teacher' : 'Parent';
   const headingText = page === 'overview'
-    ? (teacher ? 'Class overview' : 'Parent overview')
+    ? (teacher ? 'Today’s class' : 'Parent overview')
     : title;
 
   return (
-    <div className="app-shell portal-app">
+    <div className={'app-shell portal-app' + (teacher ? ' portal-staff' : '')}>
       <aside
         id="portal-navigation"
         className={'sidebar' + (drawerOpen ? ' open' : '')}
@@ -293,7 +307,7 @@ function Portal() {
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <p className="school-label">{role} portal</p>
+        <p className="school-label">{teacher ? 'Staff workspace' : 'Parent portal'}</p>
         <nav aria-label="Portal">
           {navigation.map(([id, label, Icon]) => (
             <button
@@ -329,8 +343,17 @@ function Portal() {
         <header className="topbar" ref={topbar}>
           <div className="topbar-inner">
             <div className="topbar-context">
-              <span className="portal-top-title">{role} portal</span>
-              <time className="topbar-date" dateTime={today}>{formatAttendanceDate(today, 'full')}</time>
+              <span className="portal-top-title">{teacher ? 'Staff workspace' : 'Parent portal'}</span>
+              <div className="topbar-meta">
+                <time className="topbar-date" dateTime={today}>{formatAttendanceDate(today, 'full')}</time>
+                {teacher && (
+                  <>
+                    <span>{role}</span>
+                    <span>Class {DEMO_CLASS_ID}</span>
+                    <span>{SCHOOL_PROFILE.academicYear}</span>
+                  </>
+                )}
+              </div>
             </div>
             <div className="topbar-actions">
               <button type="button" className="icon-btn" aria-label="Open announcements" onClick={() => setPage('announcements')}>
@@ -354,7 +377,7 @@ function Portal() {
             {feedback?.error && <p className="portal-feedback portal-feedback-error">{feedback.text}</p>}
           </div>
           {page === 'overview' && (teacher
-            ? <TeacherOverview data={data} setPage={setPage} onModal={openModal} today={today} summary={getAttendanceSummary(data, DEMO_CLASS_ID, today)} />
+            ? <TeacherOverview data={data} setPage={setPage} onModal={openModal} today={today} summary={getAttendanceSummary(data, DEMO_CLASS_ID, today)} activity={data.activity} />
             : <ParentOverview data={data} setPage={setPage} today={today} attendance={getParentAttendance(data)} />
           )}
           {page === 'attendance' && (
@@ -372,6 +395,7 @@ function Portal() {
             <Homework
               items={data.homework}
               teacher={teacher}
+              today={today}
               onAdd={() => openModal('homework')}
               onRemove={removeHomework}
               removed={removedHomework}
@@ -416,14 +440,45 @@ function Portal() {
   );
 }
 
-function Homework({ items, teacher, onAdd, onRemove, removed, onUndo }) {
+function Homework({ items, teacher, today, onAdd, onRemove, removed, onUndo }) {
   const sorted = [...items].sort((a, b) => a.due.localeCompare(b.due));
+  const [view, setView] = useStoredView('northstar-teacher-homework-view', 'all', ['all', 'pending', 'submitted', 'overdue']);
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const visibleAssignments = sorted.filter((assignment) => {
+    const matchesView = view === 'all'
+      || assignment.status.toLowerCase() === view
+      || (view === 'overdue' && assignment.status === 'Pending' && assignment.due < today);
+    const matchesQuery = `${assignment.title} ${assignment.subject} ${assignment.teacher}`.toLowerCase().includes(needle);
+    return matchesView && matchesQuery;
+  });
+
+  function exportAssignments() {
+    downloadCsv(
+      'class-8a-homework.csv',
+      visibleAssignments,
+      [
+        { key: 'title', label: 'Assignment' },
+        { key: 'subject', label: 'Subject' },
+        { key: 'due', label: 'Due date' },
+        { key: 'status', label: 'Status' },
+        { key: 'teacher', label: 'Teacher' },
+      ],
+    );
+  }
 
   return (
     <section className="portal-record-section" aria-labelledby="homework-title">
       <div className="portal-section-heading">
-        <h2 id="homework-title">{teacher ? 'Class assignments' : 'All assignments'}</h2>
-        {teacher && <button type="button" className="primary" onClick={onAdd}><Plus size={18} aria-hidden="true" /> Add homework</button>}
+        <div>
+          <h2 id="homework-title">{teacher ? 'Class assignments' : 'All assignments'}</h2>
+          {teacher && <p className="staff-section-description">Review due dates, submission state, and assignment ownership.</p>}
+        </div>
+        {teacher && (
+          <button type="button" className="primary" onClick={onAdd}>
+            <Plus size={18} aria-hidden="true" /> Add homework
+          </button>
+        )}
       </div>
       {removed && (
         <div className="portal-feedback portal-undo">
@@ -432,30 +487,82 @@ function Homework({ items, teacher, onAdd, onRemove, removed, onUndo }) {
         </div>
       )}
       {sorted.length ? (
-        <ul className="portal-record-list">
-          {sorted.map((assignment) => (
-            <li id={'homework-' + assignment.id} className="portal-record" key={assignment.id} tabIndex={-1}>
-              <span className="portal-record-icon"><BookOpen size={20} aria-hidden="true" /></span>
-              <div className="portal-record-copy">
-                <h3>{assignment.title}</h3>
-                <p>{assignment.subject} · Due <time dateTime={assignment.due}>{formatAttendanceDate(assignment.due)}</time></p>
-                <p>{assignment.teacher}</p>
+        teacher ? (
+          <>
+            <div className="staff-filterbar">
+              <label className="staff-filter-field">
+                <span>Saved view</span>
+                <select value={view} onChange={event => setView(event.currentTarget.value)}>
+                  <option value="all">All assignments</option>
+                  <option value="pending">Pending</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="overdue">Overdue</option>
+                </select>
+              </label>
+              <label className="staff-search-field">
+                <span>Search</span>
+                <span><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} placeholder="Title, subject, or teacher" /></span>
+              </label>
+              <button type="button" className="staff-secondary-action" onClick={exportAssignments}>
+                <Download size={16} aria-hidden="true" /> Export view
+              </button>
+              <span className="staff-view-count" role="status">{visibleAssignments.length} of {sorted.length} shown</span>
+            </div>
+            {visibleAssignments.length ? (
+              <div className="staff-table-wrap">
+                <table className="staff-table">
+                  <caption className="visually-hidden">Class assignments</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Assignment</th>
+                      <th scope="col">Subject</th>
+                      <th scope="col">Due</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Teacher</th>
+                      <th scope="col"><span className="visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleAssignments.map((assignment) => (
+                      <tr id={'homework-' + assignment.id} key={assignment.id} tabIndex={-1}>
+                        <th scope="row">{assignment.title}</th>
+                        <td>{assignment.subject}</td>
+                        <td><time dateTime={assignment.due}>{formatAttendanceDate(assignment.due)}</time></td>
+                        <td><span className={'status ' + assignment.status.toLowerCase()}>{assignment.status}</span></td>
+                        <td>{assignment.teacher}</td>
+                        <td>
+                          <button
+                            type="button" className="staff-table-action remove-assignment"
+                            aria-label={'Remove homework: ' + assignment.title}
+                            onClick={() => onRemove(assignment)}
+                          >
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <div className="portal-record-actions">
-                <span className={'status ' + assignment.status.toLowerCase()}>{assignment.status}</span>
-                {teacher && (
-                  <button
-                    type="button" className="secondary remove-assignment"
-                    aria-label={'Remove homework: ' + assignment.title}
-                    onClick={() => onRemove(assignment)}
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+            ) : <p className="portal-empty" role="status">No assignments match this view.</p>}
+          </>
+        ) : (
+          <ul className="portal-record-list">
+            {sorted.map((assignment) => (
+              <li id={'homework-' + assignment.id} className="portal-record" key={assignment.id} tabIndex={-1}>
+                <span className="portal-record-icon"><BookOpen size={20} aria-hidden="true" /></span>
+                <div className="portal-record-copy">
+                  <h3>{assignment.title}</h3>
+                  <p>{assignment.subject} · Due <time dateTime={assignment.due}>{formatAttendanceDate(assignment.due)}</time></p>
+                  <p>{assignment.teacher}</p>
+                </div>
+                <div className="portal-record-actions">
+                  <span className={'status ' + assignment.status.toLowerCase()}>{assignment.status}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
       ) : <p className="portal-empty">{teacher ? 'No assignments yet. Add homework to get started.' : 'There are no assignments to review.'}</p>}
     </section>
   );
@@ -486,27 +593,102 @@ function Results({ items }) {
 
 function Announcements({ items, teacher, onAdd }) {
   const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  const [view, setView] = useStoredView('northstar-teacher-notice-view', 'all', ['all', 'Urgent', 'Event', 'Notice', 'Meeting']);
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  const visibleNotices = sorted.filter((notice) => {
+    const matchesView = view === 'all' || notice.tag === view;
+    const matchesQuery = `${notice.title} ${notice.body} ${notice.by}`.toLowerCase().includes(needle);
+    return matchesView && matchesQuery;
+  });
+
+  function exportNotices() {
+    downloadCsv(
+      'school-notices.csv',
+      visibleNotices,
+      [
+        { key: 'title', label: 'Notice' },
+        { key: 'tag', label: 'Category' },
+        { key: 'date', label: 'Published' },
+        { key: 'by', label: 'Publisher' },
+        { key: 'body', label: 'Message' },
+      ],
+    );
+  }
 
   return (
     <section className="portal-record-section" aria-labelledby="notices-title">
       <div className="portal-section-heading">
-        <h2 id="notices-title">School notices</h2>
+        <div>
+          <h2 id="notices-title">School notices</h2>
+          {teacher && <p className="staff-section-description">Filter the current notice register and export the selected view.</p>}
+        </div>
         {teacher && <button type="button" className="primary" onClick={onAdd}><Plus size={18} aria-hidden="true" /> New announcement</button>}
       </div>
       {sorted.length ? (
-        <ul className="portal-record-list">
-          {sorted.map((notice) => (
-            <li id={'announcement-' + notice.id} className="portal-record" key={notice.id} tabIndex={-1}>
-              <span className="portal-record-icon"><Megaphone size={20} aria-hidden="true" /></span>
-              <div className="portal-record-copy">
-                <h3>{notice.title}</h3>
-                <p><time dateTime={notice.date}>{formatAttendanceDate(notice.date)}</time> · {notice.by}</p>
-                <p className="notice-body">{notice.body}</p>
+        teacher ? (
+          <>
+            <div className="staff-filterbar">
+              <label className="staff-filter-field">
+                <span>Saved view</span>
+                <select value={view} onChange={event => setView(event.currentTarget.value)}>
+                  <option value="all">All notices</option>
+                  <option value="Urgent">Urgent</option>
+                  <option value="Event">Events</option>
+                  <option value="Notice">Notices</option>
+                  <option value="Meeting">Meetings</option>
+                </select>
+              </label>
+              <label className="staff-search-field">
+                <span>Search</span>
+                <span><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} placeholder="Title, office, or message" /></span>
+              </label>
+              <button type="button" className="staff-secondary-action" onClick={exportNotices}>
+                <Download size={16} aria-hidden="true" /> Export view
+              </button>
+              <span className="staff-view-count" role="status">{visibleNotices.length} of {sorted.length} shown</span>
+            </div>
+            {visibleNotices.length ? (
+              <div className="staff-table-wrap">
+                <table className="staff-table staff-notice-table">
+                  <caption className="visually-hidden">School notices</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Notice</th>
+                      <th scope="col">Category</th>
+                      <th scope="col">Published</th>
+                      <th scope="col">Publisher</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleNotices.map((notice) => (
+                      <tr id={'announcement-' + notice.id} key={notice.id} tabIndex={-1}>
+                        <th scope="row"><strong>{notice.title}</strong><span className="staff-row-detail">{notice.body}</span></th>
+                        <td><span className="status notice-status" data-urgent={notice.tag === 'Urgent'}>{notice.tag}</span></td>
+                        <td><time dateTime={notice.date}>{formatAttendanceDate(notice.date)}</time></td>
+                        <td>{notice.by}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <span className="status notice-status" data-urgent={notice.tag === 'Urgent'}>{notice.tag}</span>
-            </li>
-          ))}
-        </ul>
+            ) : <p className="portal-empty" role="status">No notices match this view.</p>}
+          </>
+        ) : (
+          <ul className="portal-record-list">
+            {sorted.map((notice) => (
+              <li id={'announcement-' + notice.id} className="portal-record" key={notice.id} tabIndex={-1}>
+                <span className="portal-record-icon"><Megaphone size={20} aria-hidden="true" /></span>
+                <div className="portal-record-copy">
+                  <h3>{notice.title}</h3>
+                  <p><time dateTime={notice.date}>{formatAttendanceDate(notice.date)}</time> · {notice.by}</p>
+                  <p className="notice-body">{notice.body}</p>
+                </div>
+                <span className="status notice-status" data-urgent={notice.tag === 'Urgent'}>{notice.tag}</span>
+              </li>
+            ))}
+          </ul>
+        )
       ) : <p className="portal-empty">There are no notices yet.</p>}
     </section>
   );
@@ -514,29 +696,141 @@ function Announcements({ items, teacher, onAdd }) {
 
 function Students({ students }) {
   const [query, setQuery] = useState('');
+  const [view, setView] = useStoredView('northstar-teacher-student-view', 'all', ['all', 'below90', '90plus']);
+  const [sortBy, setSortBy] = useStoredView('northstar-teacher-student-sort', 'roll', ['roll', 'name', 'attendance']);
+  const [selectedIds, setSelectedIds] = useState([]);
   const needle = query.trim().toLowerCase();
-  const filtered = students.filter((student) =>
-    student.class === DEMO_CLASS_ID && (student.name + ' ' + student.id).toLowerCase().includes(needle)
-  );
+  const filtered = students
+    .filter((student) => {
+      const percentage = Number.parseInt(student.attendance, 10);
+      const matchesView = view === 'all' || (view === 'below90' && percentage < 90) || (view === '90plus' && percentage >= 90);
+      const matchesQuery = (student.name + ' ' + student.id).toLowerCase().includes(needle);
+      return student.class === DEMO_CLASS_ID && matchesView && matchesQuery;
+    })
+    .sort((left, right) => {
+      if (sortBy === 'name') return left.name.localeCompare(right.name);
+      if (sortBy === 'attendance') return Number.parseInt(left.attendance, 10) - Number.parseInt(right.attendance, 10);
+      return left.roll - right.roll;
+    });
+  const allVisibleSelected = filtered.length > 0 && filtered.every(student => selectedIds.includes(student.id));
+
+  function toggleStudent(studentId) {
+    setSelectedIds(current => current.includes(studentId)
+      ? current.filter(id => id !== studentId)
+      : [...current, studentId]);
+  }
+
+  function toggleAllVisible() {
+    const filteredIds = new Set(filtered.map(student => student.id));
+    setSelectedIds(current => allVisibleSelected
+      ? current.filter(id => !filteredIds.has(id))
+      : [...new Set([...current, ...filteredIds])]);
+  }
+
+  function exportStudents(selectedOnly = false) {
+    const rows = selectedOnly
+      ? filtered.filter(student => selectedIds.includes(student.id))
+      : filtered;
+    downloadCsv(
+      selectedOnly ? 'selected-students.csv' : 'class-8a-students.csv',
+      rows,
+      [
+        { key: 'name', label: 'Student' },
+        { key: 'id', label: 'Student ID' },
+        { key: 'class', label: 'Class' },
+        { key: 'roll', label: 'Roll number' },
+        { key: 'attendance', label: 'Attendance' },
+      ],
+    );
+  }
 
   return (
     <section className="portal-record-section" aria-labelledby="students-title">
       <div className="portal-section-heading">
-        <h2 id="students-title">Class {DEMO_CLASS_ID} roster</h2>
-        <label className="portal-search">
-          Find a student
-          <span><Search size={18} aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or student ID" /></span>
-        </label>
+        <div>
+          <h2 id="students-title">Class {DEMO_CLASS_ID} roster</h2>
+          <p className="staff-section-description">Search, filter, and export the current class roster.</p>
+        </div>
+        <button type="button" className="staff-secondary-action" onClick={() => exportStudents(false)}>
+          <Download size={16} aria-hidden="true" /> Export view
+        </button>
       </div>
+
+      <div className="staff-filterbar">
+        <label className="staff-filter-field">
+          <span>Saved view</span>
+          <select value={view} onChange={event => setView(event.currentTarget.value)}>
+            <option value="all">All students</option>
+            <option value="below90">Attendance below 90%</option>
+            <option value="90plus">Attendance 90% or higher</option>
+          </select>
+        </label>
+        <label className="staff-filter-field">
+          <span>Sort by</span>
+          <select value={sortBy} onChange={event => setSortBy(event.currentTarget.value)}>
+            <option value="roll">Roll number</option>
+            <option value="name">Name</option>
+            <option value="attendance">Attendance</option>
+          </select>
+        </label>
+        <label className="staff-search-field">
+          <span>Find a student</span>
+          <span><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} placeholder="Name or student ID" /></span>
+        </label>
+        <span className="staff-view-count" role="status">{filtered.length} of {students.filter(student => student.class === DEMO_CLASS_ID).length} shown</span>
+      </div>
+
       {filtered.length ? (
-        <ul className="portal-record-list">
-          {filtered.map((student) => (
-            <li className="portal-record" key={student.id}>
-              <span className="portal-record-icon" aria-hidden="true">{initials(student.name)}</span>
-              <div className="portal-record-copy"><h3>{student.name}</h3><p>{student.id} · Roll number {student.roll}</p></div>
-            </li>
-          ))}
-        </ul>
+        <>
+          {selectedIds.length > 0 && (
+            <div className="staff-bulkbar" role="status">
+              <span>{selectedIds.length} selected</span>
+              <button type="button" className="staff-secondary-action" onClick={() => exportStudents(true)}>
+                <Download size={16} aria-hidden="true" /> Export selected
+              </button>
+              <button type="button" className="staff-text-action" onClick={() => setSelectedIds([])}>Clear selection</button>
+            </div>
+          )}
+          <div className="staff-table-wrap">
+            <table className="staff-table">
+              <caption className="visually-hidden">Class {DEMO_CLASS_ID} roster</caption>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleAllVisible}
+                      aria-label="Select all visible students"
+                    />
+                  </th>
+                  <th scope="col">Student</th>
+                  <th scope="col">Student ID</th>
+                  <th scope="col">Roll</th>
+                  <th scope="col">Attendance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((student) => (
+                  <tr key={student.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(student.id)}
+                        onChange={() => toggleStudent(student.id)}
+                        aria-label={`Select ${student.name}`}
+                      />
+                    </td>
+                    <th scope="row"><span className="staff-person"><span className="staff-person-avatar" aria-hidden="true">{initials(student.name)}</span>{student.name}</span></th>
+                    <td>{student.id}</td>
+                    <td className="staff-numeric">{student.roll}</td>
+                    <td><span className={Number.parseInt(student.attendance, 10) < 90 ? 'staff-attendance staff-attendance-low' : 'staff-attendance'}>{student.attendance}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : <p className="portal-empty" role="status">No students match that search.</p>}
     </section>
   );

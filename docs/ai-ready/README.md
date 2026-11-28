@@ -21,6 +21,7 @@ This handbook gives people and coding agents enough context to contribute to the
 | [Roadmap](ROADMAP.md) | Goals, proposed milestones, dependencies, and acceptance criteria |
 | [50-school benchmark](SCHOOL-BENCHMARK.md) | Sample method, public-site evidence, implemented gaps, design direction, and release conditions |
 | [Web and mobile UX reference](DESIGN-RESOURCES.md) | Audit findings, resources from Android Video Downloader, shared journeys, and platform checks |
+| [Professional staff UI](STAFF-UI-GUIDELINES.md) | Staff density tokens, tables, saved filters, exports, bulk actions, activity states, and screen evidence |
 | [Project log](PROJECT-LOG.md) | Dated evidence, decisions still open, and a reusable handoff format |
 | [Agent guide](../../AGENTS.md) | The repository entry point for coding agents |
 

@@ -59,6 +59,19 @@ The goal is a portal that families can use to find timely information and teache
 
 **Production dependency** Replace all demo profile, contact, admissions, calendar, and document status content with school-approved values. Decide whether admissions enquiries continue through email or connect to a staff queue.
 
+## Milestone 4C · Separate professional staff density from family-facing design
+
+**Status** Implemented for the teacher demo. The public website and parent portal retain their current visual character.
+
+- Use a neutral staff shell with class, academic year, date, enrollment, and attention context.
+- Reduce title sizes, card radii, shadows, and spacing in the teacher workspace.
+- Put unmarked attendance, pending assignments, and urgent notices ahead of generic actions.
+- Add saved filters, search, CSV export, responsive tables, roster selection, and bulk attendance controls.
+- Add recent activity for saved teacher changes and retain undo and failure states.
+- Document the family and staff presentation modes for web and future mobile implementation.
+
+**Acceptance** A teacher can identify today's class, find unfinished work, filter a roster or assignment view, export it, and review a saved change. Public and parent screens keep the warmer Northstar presentation. The staff workspace remains usable at 390 px and reflows without page-level horizontal overflow at 320 px.
+
 ## Milestone 5 · Prepare for real school data
 
 **Status** Planned. Requires maintainer decisions and a separate production readiness review.
@@ -69,4 +82,4 @@ The goal is a portal that families can use to find timely information and teache
 
 **Acceptance** The maintainer approves a backend and privacy plan. Synthetic-data checks demonstrate that parents can see only their linked students, teachers can manage only assigned classes, and persisted data survives a new session in another browser. The team verifies recovery and support procedures before introducing real records.
 
-Use these entry points to locate the affected code. [Portal](../../src/portal/Portal.jsx) · [Public home](../../src/Home.jsx) · [Public information pages](../../src/PublicPages.jsx) · [Shared school content](../../src/school.js) · [Learning](../../src/Learning.jsx) · [Routing](../../src/main.jsx) · [Deployment configuration](../../vercel.json)
+Use these entry points to locate the affected code. [Portal](../../src/portal/Portal.jsx) · [Staff tools](../../src/portal/staffTools.js) · [Public home](../../src/Home.jsx) · [Public information pages](../../src/PublicPages.jsx) · [Shared school content](../../src/school.js) · [Learning](../../src/Learning.jsx) · [Routing](../../src/main.jsx) · [Deployment configuration](../../vercel.json)

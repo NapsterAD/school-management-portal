@@ -23,6 +23,14 @@ Northstar now implements the public gaps that fit the current front-end architec
 
 The [screen captures](assets/benchmark-update) cover each new public route at desktop and phone width. The live deployment and screen-reader review remain release checks.
 
+## Professional staff mode
+
+The [staff UI guidelines](STAFF-UI-GUIDELINES.md) define the denser teacher and future office presentation. The teacher workspace uses neutral surfaces, 8–12 px corners, Segoe UI Variable, 25–33 px page titles, minimal shadows, and semantic status colors. Public and parent screens retain the more expressive Poppins headings, lavender surfaces, rounded cards, and family-focused language.
+
+The signed-in staff shell adds class, academic-year, enrollment, and attention context below the page title. Overview prioritisation puts unmarked attendance, pending assignments, and urgent notices before general actions. Students, homework, and announcements have saved filter views, search, CSV export, and table layouts. Attendance supports a saved roster view, search, status filtering, exception ordering, bulk marking, and export. Successful teacher changes append to a recent activity list within the existing browser-local demo boundary.
+
+The [staff screen captures](assets/staff-density) include the teacher overview, attendance, students, homework, announcements, mobile navigation, and a parent comparison. Review the staff mode at 1440, 390, and 320 px.
+
 ## Patterns adapted from Android Video Downloader
 
 The source collection is `docs/AGENT_SKILLS_CATALOG.md` in the `Android_video_downloader` project. Its companion review and accessibility files show how the references were used in practice. The examples below apply those methods to the school portal.
