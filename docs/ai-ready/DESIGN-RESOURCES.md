@@ -13,6 +13,16 @@ The November 28, 2026 review verified the [active demo](https://school-managemen
 | High | The closed mobile drawer received keyboard focus. The homework dialog left focus on its opener in local testing. Sample secondary text measured 3.55:1 on the homepage and 2.50:1 in the portal. | Keep closed controls out of the focus order, label fields and icon controls, manage dialog focus, announce save and error status, and review contrast in each state. [Portal markup](https://github.com/Priyanshu-Sinha176/school-management-portal/blob/62c172718c3e82920ebe78fddba690a97a2ef96b/src/Portal.jsx#L24-L56) · [Contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) |
 | High | Both public portal links opened Parent sign-in. Public Teacher Corner showed faculty profiles. Student Corner promised resources and showed a sample roster. | Give sign-in one clearly labeled entry and make both roles easy to find. Label the faculty directory **Faculty** and use **Student Resources** for useful public materials. Keep real roster information in authorized views. [Homepage](https://github.com/Priyanshu-Sinha176/school-management-portal/blob/62c172718c3e82920ebe78fddba690a97a2ef96b/src/Home.jsx#L39-L98) · [Student Corner](https://github.com/Priyanshu-Sinha176/school-management-portal/blob/62c172718c3e82920ebe78fddba690a97a2ef96b/src/StudentCorner.jsx#L26-L52) |
 
+## 50-school public website benchmark
+
+The [Indian school website benchmark](SCHOOL-BENCHMARK.md) sampled the first 50 schools in Cfore's 2026 national day co-ed list and followed relevant official admissions, contact, curriculum, calendar, and disclosure pages. Direct retrieval reached 48 sites and 191 public URLs, with two additional entries checked through indexed official pages.
+
+The sample exposed the largest public journey gaps. Thirty-three schools offered an apply or enquiry entry, 30 exposed a map or directions, 27 offered tap-to-call, 17 exposed a public disclosure, 14 had a dated public calendar, and 16 exposed a school login or ERP entry. These are lower-bound counts from sampled public pages.
+
+Northstar now implements the public gaps that fit the current front-end architecture. Admissions has a dated gradient-style status panel, verified-fact slots, preparation guidance, and an email-draft enquiry flow. Calendar has an upcoming date list and `.ics` export. Contact combines call, email, office hours, and directions. Curriculum explains the three learning stages. Public information separates available content from documents that require school approval.
+
+The [screen captures](assets/benchmark-update) cover each new public route at desktop and phone width. The live deployment and screen-reader review remain release checks.
+
 ## Patterns adapted from Android Video Downloader
 
 The source collection is `docs/AGENT_SKILLS_CATALOG.md` in the `Android_video_downloader` project. Its companion review and accessibility files show how the references were used in practice. The examples below apply those methods to the school portal.

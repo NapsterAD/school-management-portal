@@ -12,10 +12,19 @@ The school website and role-based demo portal share one React application. Vite 
 | `/teacher-corner` | [TeacherCorner.jsx](../../src/TeacherCorner.jsx) and [corners.css](../../src/corners.css) | Faculty directory at its existing URL. |
 | `/student-corner` | [StudentCorner.jsx](../../src/StudentCorner.jsx) and [corners.css](../../src/corners.css) | Public student resources at their existing URL. |
 | `/learning` | [Learning.jsx](../../src/Learning.jsx) and [corners.css](../../src/corners.css) | Learning hub for class notes, assignments, study materials, and videos. |
+| `/admissions` | [PublicPages.jsx](../../src/PublicPages.jsx) and [public-pages.css](../../src/public-pages.css) | Admissions status, grade profile, preparation, and an email-draft enquiry form. |
+| `/calendar` | [PublicPages.jsx](../../src/PublicPages.jsx) and [public-pages.css](../../src/public-pages.css) | Dated term events and an importable calendar download. |
+| `/curriculum` | [PublicPages.jsx](../../src/PublicPages.jsx) and [public-pages.css](../../src/public-pages.css) | Stage-by-stage curriculum and learning areas. |
+| `/contact` | [PublicPages.jsx](../../src/PublicPages.jsx) and [public-pages.css](../../src/public-pages.css) | Office hours, phone, email, and directions. |
+| `/school-information` | [PublicPages.jsx](../../src/PublicPages.jsx) and [public-pages.css](../../src/public-pages.css) | Available public information and the status of school-supplied documents. |
 | `/portal` | [portal/Portal.jsx](../../src/portal/Portal.jsx) and [style.css](../../src/style.css) | Sign-in defaults to Parent. After sign-in, the parent workspace shows attendance, homework, results, fees, and announcements. |
 | `/portal?role=teacher` | [portal/Portal.jsx](../../src/portal/Portal.jsx) and [style.css](../../src/style.css) | Sign-in starts with Teacher selected. The teacher workspace adds a roster, attendance marking, homework management, and announcement publishing. |
 
-The portal uses component state for its active page. Navigation keeps the URL at the portal route and moves focus to the destination. Reloading returns to sign-in. All screen modules are imported by the entry point, so their CSS is global. Scope new selectors to the relevant screen.
+The portal records its active page in the optional `view` query parameter. Browser Back and Forward restore a portal page and move focus to its heading. Reloading requires demo sign-in and then opens the requested page for the selected role. The compact portal has shortcuts for Home, Attendance, and Homework under its main content.
+
+The shared visual properties live in [style.css](../../src/style.css). Public and portal screens share the [school brand component](../../src/SchoolBrand.jsx). Screen-specific CSS is imported by the entry point, so scope selectors to the relevant screen.
+
+Public profile, contact, notice, and calendar values live in [school.js](../../src/school.js). The admissions form prepares a `mailto:` message in the visitor's email app. It does not send a server request and does not store personal information. A production enquiry queue requires a backend boundary and a staff destination. The calendar export is generated from `schoolCalendar` and downloads an `.ics` data URL.
 
 - [Login.jsx](../../src/portal/Login.jsx) owns role selection and demo sign-in. [PortalDialog.jsx](../../src/portal/PortalDialog.jsx) uses native dialogs for homework and announcements with keyboard dismissal and focus return.
 - [Dashboards.jsx](../../src/portal/Dashboards.jsx) owns both role dashboards and the parent fee view. [Attendance.jsx](../../src/portal/Attendance.jsx) owns the responsive teacher roster and parent attendance history.
@@ -25,7 +34,7 @@ The portal uses component state for its active page. Navigation keeps the URL at
 1. `PortalLogin` reads the optional role query parameter and checks the selected role and demo credentials in the browser. A successful sign-in sets `user` in React state. The role determines the visible navigation and actions.
 2. [portalData.js](../../src/portal/portalData.js) loads fixtures and storage under the existing `northstar-school-data` localStorage key. Older installations retain their legacy attendance rows and use an empty `attendanceRecords` when that field is missing.
 3. [Portal.jsx](../../src/portal/Portal.jsx) writes attendance, homework, and announcement updates to localStorage before updating shared portal state or reporting success. A failed attendance save leaves the draft available to retry. Other tabs on the same origin refresh their demo data from storage events.
-4. [attendance.js](../../src/portal/attendance.js) stores marks by class, school date in `Asia/Kolkata`, and student ID. Each new date starts as **Unmarked**. The teacher can select a date or mark the whole class present, and dashboard counts use saved marks. The linked demo parent sees only the sample student's records. New marks take precedence over legacy attendance history on the same date.
+4. [attendance.js](../../src/portal/attendance.js) stores marks by class, school date in `Asia/Kolkata`, and student ID. Each new date starts as **Unmarked**. The bulk action fills unmarked students and preserves existing marks. The open teacher session keeps draft marks and the selected date when navigating between portal screens. Dashboard counts use saved marks. The linked demo parent sees the sample student's records. New marks take precedence over legacy attendance history on the same date.
 5. Results and fee data are fixtures. The fee view directs receipt and payment questions to the school office.
 
 When changing stored data, check both a fresh browser and a browser whose storage was populated by a previous build.

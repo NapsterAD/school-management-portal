@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowUpRight, Bell, BookOpen, CalendarCheck, CheckCircle2, GraduationCap,
-  LayoutDashboard, LogOut, Megaphone, Menu, Plus, School, Search, Users, Wallet, X,
+  ArrowUpRight, Bell, BookOpen, CalendarCheck, CheckCircle2, Ellipsis, GraduationCap,
+  LayoutDashboard, LogOut, Megaphone, Plus, Search, Users, Wallet, X,
 } from 'lucide-react';
-import '../style.css';
+import SchoolBrand from '../SchoolBrand.jsx';
 import PortalLogin from './Login.jsx';
 import PortalDialog from './PortalDialog.jsx';
 import PortalAttendance from './Attendance.jsx';
@@ -13,6 +13,7 @@ import {
 } from './attendance.js';
 import { readPortalData, STORAGE_KEY, writePortalData } from './portalData.js';
 import { SCHOOL_EMAIL, SCHOOL_NAME } from '../school.js';
+import { useScrollInsets } from '../scroll.js';
 import './portal-shell.css';
 
 const overview = ['overview', 'Overview', LayoutDashboard];
@@ -27,15 +28,31 @@ const parentNavigation = [
 const teacherNavigation = [
   overview, attendance, ['students', 'Students', Users], homework, announcements,
 ];
+const mobileNavigation = [overview, attendance, homework];
 const pageDescriptions = {
   attendance: 'Review attendance by school date.',
   homework: 'Check assignments, deadlines, and submission status.',
   results: 'Review marks by subject.',
-  fees: 'Check the current balance and payment history.',
+  fees: 'Check your balance and recorded payments.',
   announcements: 'Read notices and updates from the school.',
   students: 'Find students by name or student ID.',
 };
 const compactQuery = '(max-width: 800px)';
+
+function readPortalPage(role) {
+  const requestedPage = new URLSearchParams(window.location.search).get('view');
+  const navigation = role === 'teacher' ? teacherNavigation : parentNavigation;
+  return navigation.some(([id]) => id === requestedPage) ? requestedPage : 'overview';
+}
+
+function portalUrl(role, page) {
+  const url = new URL(window.location.href);
+  if (role === 'teacher') url.searchParams.set('role', role);
+  else url.searchParams.delete('role');
+  if (page === 'overview') url.searchParams.delete('view');
+  else url.searchParams.set('view', page);
+  return url;
+}
 
 function useCompactPortal() {
   const [compact, setCompact] = useState(() => window.matchMedia(compactQuery).matches);
@@ -63,14 +80,20 @@ function Portal() {
   const [formError, setFormError] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [removedHomework, setRemovedHomework] = useState(null);
+  const [attendanceDrafts, setAttendanceDrafts] = useState({});
+  const [attendanceDate, setAttendanceDate] = useState('');
   const compact = useCompactPortal();
   const menuToggle = useRef(null);
   const drawerClose = useRef(null);
   const heading = useRef(null);
+  const topbar = useRef(null);
+  const mobileDock = useRef(null);
   const focusAfterNavigation = useRef(false);
   const drawerOpen = compact && mobileOpen;
   const { page, target } = location;
   const today = getSchoolDate();
+  const hasAttendanceDrafts = Object.values(attendanceDrafts).some(marks => Object.keys(marks).length > 0);
+  useScrollInsets(topbar, mobileDock, Boolean(user), compact);
 
   useEffect(() => {
     function syncData(event) {
@@ -88,9 +111,34 @@ function Portal() {
   useEffect(() => {
     if (!user || !focusAfterNavigation.current) return;
     focusAfterNavigation.current = false;
-    const destination = (target && document.getElementById(target)) || heading.current;
-    destination?.focus();
+    const record = target && document.getElementById(target);
+    (record || heading.current)?.focus({ preventScroll: true });
+    if (record) record.scrollIntoView({ block: 'start' });
+    else window.scrollTo({ top: 0 });
   }, [location, target, user]);
+
+  useEffect(() => {
+    if (!user) return;
+    function restorePage(event) {
+      focusAfterNavigation.current = true;
+      setLocation({ page: readPortalPage(user.role), target: event.state?.portalTarget });
+      setFeedback(null);
+      setMobileOpen(false);
+      setModal('');
+    }
+    window.addEventListener('popstate', restorePage);
+    return () => window.removeEventListener('popstate', restorePage);
+  }, [user]);
+
+  useEffect(() => {
+    if (!hasAttendanceDrafts) return;
+    function warnBeforeLeaving(event) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [hasAttendanceDrafts]);
 
   function update(key, value) {
     const next = writePortalData(key, value);
@@ -100,6 +148,7 @@ function Portal() {
   }
 
   function setPage(nextPage, focusTarget) {
+    if (nextPage !== page) window.history.pushState({ portalTarget: focusTarget }, '', portalUrl(user.role, nextPage));
     focusAfterNavigation.current = true;
     setLocation({ page: nextPage, target: focusTarget });
     setFeedback(null);
@@ -133,9 +182,23 @@ function Portal() {
   }
 
   function logout() {
+    if (hasAttendanceDrafts && !window.confirm('Sign out and discard your unsaved attendance changes?')) return;
+    window.history.replaceState(null, '', portalUrl(user.role, 'overview'));
+    setAttendanceDrafts({});
+    setAttendanceDate('');
     setUser(null);
     setRemovedHomework(null);
-    setPage('overview');
+    setLocation({ page: 'overview' });
+    setFeedback(null);
+    setMobileOpen(false);
+  }
+
+  function login(account) {
+    const nextPage = readPortalPage(account.role);
+    window.history.replaceState(null, '', portalUrl(account.role, nextPage));
+    focusAfterNavigation.current = true;
+    setLocation({ page: nextPage });
+    setUser(account);
   }
 
   function openModal(kind) {
@@ -201,7 +264,7 @@ function Portal() {
   }
 
   if (!user) {
-    return <PortalLogin onLogin={(account) => { setPage('overview'); setUser(account); }} />;
+    return <PortalLogin onLogin={login} />;
   }
 
   const teacher = user.role === 'teacher';
@@ -224,11 +287,8 @@ function Portal() {
         aria-label={drawerOpen ? 'Portal navigation' : undefined}
         onKeyDown={onDrawerKeyDown}
       >
-        <div className="brand portal-brand">
-          <a href="/">
-            <span className="brand-icon"><School size={21} aria-hidden="true" /></span>
-            <span>{SCHOOL_NAME}</span>
-          </a>
+        <div className="portal-brand">
+          <SchoolBrand />
           <button type="button" ref={drawerClose} className="close-menu" aria-label="Close menu" onClick={closeDrawer}>
             <X size={20} aria-hidden="true" />
           </button>
@@ -250,9 +310,9 @@ function Portal() {
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">
-            <b>Need help?</b>
+            <b>School office</b>
             <a href={'mailto:' + SCHOOL_EMAIL}>
-              Contact the school office <ArrowUpRight size={14} aria-hidden="true" />
+              Get portal help <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>
           <div className="side-user">
@@ -265,22 +325,20 @@ function Portal() {
         </div>
       </aside>
       <div className="main-area" inert={drawerOpen ? true : undefined}>
-        <a className="portal-skip" href="#portal-main">Skip to content</a>
-        <header className="topbar">
-          <button
-            ref={menuToggle}
-            type="button"
-            className="mobile-menu"
-            aria-expanded={drawerOpen}
-            aria-controls="portal-navigation"
-            onClick={() => setMobileOpen(true)}
-          >
-            <Menu size={21} aria-hidden="true" /> Menu
-          </button>
-          <span className="portal-top-title">{role} portal</span>
-          <button type="button" className="icon-btn" aria-label="Open announcements" onClick={() => setPage('announcements')}>
-            <Bell size={20} aria-hidden="true" />
-          </button>
+        <a className="skip-link" href="#portal-main">Skip to content</a>
+        <header className="topbar" ref={topbar}>
+          <div className="topbar-inner">
+            <div className="topbar-context">
+              <span className="portal-top-title">{role} portal</span>
+              <time className="topbar-date" dateTime={today}>{formatAttendanceDate(today, 'full')}</time>
+            </div>
+            <div className="topbar-actions">
+              <button type="button" className="icon-btn" aria-label="Open announcements" onClick={() => setPage('announcements')}>
+                <Bell size={20} aria-hidden="true" />
+              </button>
+              <span className="topbar-user"><span className="avatar" aria-hidden="true">{initials(user.name)}</span><span>{user.name}</span></span>
+            </div>
+          </div>
         </header>
         <main id="portal-main" className="content" tabIndex={-1}>
           <div className="page-heading">
@@ -299,7 +357,17 @@ function Portal() {
             ? <TeacherOverview data={data} setPage={setPage} onModal={openModal} today={today} summary={getAttendanceSummary(data, DEMO_CLASS_ID, today)} />
             : <ParentOverview data={data} setPage={setPage} today={today} attendance={getParentAttendance(data)} />
           )}
-          {page === 'attendance' && <PortalAttendance data={data} teacher={teacher} update={update} today={today} />}
+          {page === 'attendance' && (
+            <PortalAttendance
+              data={data}
+              teacher={teacher}
+              update={update}
+              drafts={attendanceDrafts}
+              setDrafts={setAttendanceDrafts}
+              date={attendanceDate || today}
+              setDate={setAttendanceDate}
+            />
+          )}
           {page === 'homework' && (
             <Homework
               items={data.homework}
@@ -319,6 +387,28 @@ function Portal() {
             <a href="/">School website</a>
           </footer>
         </main>
+        {compact && (
+          <div className="portal-mobile-dock" ref={mobileDock}>
+            <nav className="portal-bottom-nav" aria-label="Quick navigation">
+              {mobileNavigation.map(([id, label, Icon]) => (
+                <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>
+                  <Icon size={20} aria-hidden="true" /> {id === 'overview' ? 'Home' : label}
+                </button>
+              ))}
+              <button
+                ref={menuToggle}
+                type="button"
+                className="mobile-menu"
+                aria-current={mobileNavigation.some(([id]) => id === page) ? undefined : 'location'}
+                aria-expanded={drawerOpen}
+                aria-controls="portal-navigation"
+                onClick={() => setMobileOpen(true)}
+              >
+                <Ellipsis size={21} aria-hidden="true" /> More
+              </button>
+            </nav>
+          </div>
+        )}
       </div>
       {drawerOpen && <div className="scrim" aria-hidden="true" onClick={closeDrawer} />}
       {modal && <PortalDialog key={modal} kind={modal} onClose={closeModal} onSubmit={submitClassroomForm} error={formError} />}
@@ -345,6 +435,7 @@ function Homework({ items, teacher, onAdd, onRemove, removed, onUndo }) {
         <ul className="portal-record-list">
           {sorted.map((assignment) => (
             <li id={'homework-' + assignment.id} className="portal-record" key={assignment.id} tabIndex={-1}>
+              <span className="portal-record-icon"><BookOpen size={20} aria-hidden="true" /></span>
               <div className="portal-record-copy">
                 <h3>{assignment.title}</h3>
                 <p>{assignment.subject} · Due <time dateTime={assignment.due}>{formatAttendanceDate(assignment.due)}</time></p>
@@ -354,7 +445,7 @@ function Homework({ items, teacher, onAdd, onRemove, removed, onUndo }) {
                 <span className={'status ' + assignment.status.toLowerCase()}>{assignment.status}</span>
                 {teacher && (
                   <button
-                    type="button" className="secondary"
+                    type="button" className="secondary remove-assignment"
                     aria-label={'Remove homework: ' + assignment.title}
                     onClick={() => onRemove(assignment)}
                   >
@@ -378,7 +469,12 @@ function Results({ items }) {
         <ul className="portal-record-list">
           {items.map((result) => (
             <li className="portal-record" key={result.subject}>
-              <div className="portal-record-copy"><h3>{result.subject}</h3><p>{result.score} out of {result.total} marks</p></div>
+              <span className="portal-record-icon"><GraduationCap size={20} aria-hidden="true" /></span>
+              <div className="portal-record-copy">
+                <h3>{result.subject}</h3>
+                <p>{result.score} out of {result.total} marks</p>
+                <meter className="portal-score-meter" min={0} max={result.total} value={result.score} aria-label={result.subject + ' marks'} />
+              </div>
               <span className="status submitted">Grade {result.grade}</span>
             </li>
           ))}
@@ -401,12 +497,13 @@ function Announcements({ items, teacher, onAdd }) {
         <ul className="portal-record-list">
           {sorted.map((notice) => (
             <li id={'announcement-' + notice.id} className="portal-record" key={notice.id} tabIndex={-1}>
+              <span className="portal-record-icon"><Megaphone size={20} aria-hidden="true" /></span>
               <div className="portal-record-copy">
-                <p>{notice.tag} · <time dateTime={notice.date}>{formatAttendanceDate(notice.date)}</time></p>
                 <h3>{notice.title}</h3>
+                <p><time dateTime={notice.date}>{formatAttendanceDate(notice.date)}</time> · {notice.by}</p>
                 <p className="notice-body">{notice.body}</p>
-                <p>Posted by {notice.by}</p>
               </div>
+              <span className="status notice-status" data-urgent={notice.tag === 'Urgent'}>{notice.tag}</span>
             </li>
           ))}
         </ul>
@@ -435,6 +532,7 @@ function Students({ students }) {
         <ul className="portal-record-list">
           {filtered.map((student) => (
             <li className="portal-record" key={student.id}>
+              <span className="portal-record-icon" aria-hidden="true">{initials(student.name)}</span>
               <div className="portal-record-copy"><h3>{student.name}</h3><p>{student.id} · Roll number {student.roll}</p></div>
             </li>
           ))}

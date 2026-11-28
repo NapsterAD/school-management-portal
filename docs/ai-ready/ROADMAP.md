@@ -45,6 +45,20 @@ The goal is a portal that families can use to find timely information and teache
 
 **Acceptance** At 390 px and 200% zoom, a visitor can navigate to a homepage section and reach both sign-in choices. A keyboard user can use sign-in, the drawer, and the homework dialog with visible focus. Errors and confirmations are understandable, and reviewed normal text reaches 4.5:1 contrast.
 
+## Milestone 4B · Complete the public family-information journey
+
+**Status** Implemented with demo content. The [50-school benchmark](SCHOOL-BENCHMARK.md) identified admissions, dates, contact, curriculum, and disclosure as recurring family needs. Chromium checks passed at 1440 × 1000 and 390 × 844.
+
+- Add a dated admissions page with grade context, preparation, a clear application boundary, and an accessible enquiry flow.
+- Add a public calendar with labelled event types, audiences, times, and an importable `.ics` download.
+- Add a curriculum overview and a public information register that clearly separates available content from school-approved documents.
+- Turn the homepage office block into phone, email, hours, directions, and public-information actions. Keep profile and contact values in one shared source.
+- Preserve the six-link public header and use the footer for deeper information so the mobile menu remains scannable.
+
+**Acceptance** A family can identify the entry year and grades, prepare or send an admissions enquiry through the displayed channel, download the calendar, find directions, and distinguish verified documents from pending ones. A mobile keyboard user can open the menu, focus the first destination, jump to a section below the sticky header, and reach every public page through the footer.
+
+**Production dependency** Replace all demo profile, contact, admissions, calendar, and document status content with school-approved values. Decide whether admissions enquiries continue through email or connect to a staff queue.
+
 ## Milestone 5 · Prepare for real school data
 
 **Status** Planned. Requires maintainer decisions and a separate production readiness review.
@@ -55,4 +69,4 @@ The goal is a portal that families can use to find timely information and teache
 
 **Acceptance** The maintainer approves a backend and privacy plan. Synthetic-data checks demonstrate that parents can see only their linked students, teachers can manage only assigned classes, and persisted data survives a new session in another browser. The team verifies recovery and support procedures before introducing real records.
 
-Use these entry points to locate the affected code. [Portal](../../src/portal/Portal.jsx) · [Public home](../../src/Home.jsx) · [Learning](../../src/Learning.jsx) · [Routing](../../src/main.jsx) · [Deployment configuration](../../vercel.json)
+Use these entry points to locate the affected code. [Portal](../../src/portal/Portal.jsx) · [Public home](../../src/Home.jsx) · [Public information pages](../../src/PublicPages.jsx) · [Shared school content](../../src/school.js) · [Learning](../../src/Learning.jsx) · [Routing](../../src/main.jsx) · [Deployment configuration](../../vercel.json)

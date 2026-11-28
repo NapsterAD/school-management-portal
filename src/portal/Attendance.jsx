@@ -51,9 +51,7 @@ function StudentMark({ student, mark, onChange }) {
   );
 }
 
-function TeacherAttendance({ data, update, today }) {
-  const [date, setDate] = useState(today);
-  const [drafts, setDrafts] = useState({});
+function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
   const [feedback, setFeedback] = useState(null);
 
   const classId = DEMO_CLASS_ID;
@@ -75,7 +73,10 @@ function TeacherAttendance({ data, update, today }) {
         if (mark === getStudentMark(savedMarks, studentId)) delete next[studentId];
         else next[studentId] = mark;
       }
-      return { ...previous, [date]: next };
+      const remaining = { ...previous };
+      if (Object.keys(next).length) remaining[date] = next;
+      else delete remaining[date];
+      return remaining;
     });
     setFeedback(null);
   }
@@ -103,7 +104,7 @@ function TeacherAttendance({ data, update, today }) {
         delete remaining[date];
         return remaining;
       });
-      setFeedback({ kind: 'success', message: `Attendance saved for Class ${classId}.` });
+      setFeedback({ kind: 'success', message: `Attendance saved for Class ${classId} on ${formatAttendanceDate(date)}.` });
       return;
     }
 
@@ -111,11 +112,10 @@ function TeacherAttendance({ data, update, today }) {
   }
 
   return (
-    <section className="panel attendance-page" aria-labelledby="attendance-roster-title">
+    <section className="attendance-page" aria-labelledby="attendance-roster-title">
       <header className="attendance-header">
         <div>
-          <p className="attendance-kicker">Class {classId}</p>
-          <h2 id="attendance-roster-title">Class attendance</h2>
+          <h2 id="attendance-roster-title">Class {classId}</h2>
           <p className="attendance-date-line">
             <CalendarDays size={16} aria-hidden="true" />
             <time dateTime={date}>{formatAttendanceDate(date, 'full')}</time>
@@ -151,19 +151,18 @@ function TeacherAttendance({ data, update, today }) {
         <div className="attendance-roster-header">
           <div>
             <h3>Students</h3>
-            <p>Choose a mark for each student. Unmarked students are excluded from recorded attendance.</p>
+            <p>Only students marked present or absent are counted in recorded attendance.</p>
           </div>
           <button
             className="attendance-action attendance-action-secondary"
             type="button"
             onClick={() => {
-              if (summary.present !== summary.total) {
-                editMarks(Object.fromEntries(students.map(({ id }) => [id, 'Present'])));
-              }
+              const unmarked = students.filter(({ id }) => getStudentMark(currentMarks, id) === 'Unmarked');
+              if (unmarked.length) editMarks(Object.fromEntries(unmarked.map(({ id }) => [id, 'Present'])));
             }}
-            aria-disabled={summary.present === summary.total}
+            aria-disabled={!summary.unmarked}
           >
-            <ClipboardCheck size={17} aria-hidden="true" /> Mark all present
+            <ClipboardCheck size={17} aria-hidden="true" /> Mark unmarked present
           </button>
         </div>
 
@@ -180,10 +179,10 @@ function TeacherAttendance({ data, update, today }) {
           </ul>
         ) : <p className="attendance-empty">No students are assigned to this class yet.</p>}
 
-        <div className="attendance-save-bar">
+        <div className="attendance-save-bar" data-unsaved={dirty}>
           <div>
             <p className="attendance-feedback" role="status" aria-atomic="true">
-              {feedback?.kind === 'success' ? feedback.message : dirty && !saveFailed ? 'Changes ready to save.' : ''}
+              {feedback?.kind === 'success' ? feedback.message : dirty && !saveFailed ? 'Unsaved attendance changes' : ''}
             </p>
             {saveFailed && <p className="attendance-save-error" role="alert">{feedback.message}</p>}
             {!dirty && !feedback && <p className="attendance-hint">Choose a mark to save changes for this date.</p>}
@@ -205,11 +204,11 @@ function ParentAttendance({ data }) {
   const attendance = markedDays ? `${Math.round(present / markedDays * 100)}%` : '—';
 
   return (
-    <section className="panel attendance-page" aria-labelledby="attendance-history-title">
+    <section className="attendance-page" aria-labelledby="attendance-history-title">
       <header className="attendance-header">
         <div>
           <h2 id="attendance-history-title">Attendance history</h2>
-          <p className="attendance-hint">Recorded attendance for your linked student.</p>
+          <p className="attendance-hint">{markedDays ? `${present} present of ${markedDays} records` : 'Recorded attendance for your linked student.'}</p>
         </div>
       </header>
 
@@ -235,6 +234,8 @@ function ParentAttendance({ data }) {
   );
 }
 
-export default function PortalAttendance({ data, teacher, update, today = getSchoolDate() }) {
-  return teacher ? <TeacherAttendance data={data} update={update} today={today} /> : <ParentAttendance data={data} />;
+export default function PortalAttendance({ data, teacher, update, date, setDate, drafts, setDrafts }) {
+  return teacher ? (
+    <TeacherAttendance data={data} update={update} date={date} setDate={setDate} drafts={drafts} setDrafts={setDrafts} />
+  ) : <ParentAttendance data={data} />;
 }

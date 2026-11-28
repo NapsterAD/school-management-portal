@@ -1,29 +1,8 @@
 import React from 'react';
 import { ArrowRight, BookOpen, CalendarDays, Download, FileText, GraduationCap } from 'lucide-react';
-import { PublicFooter, PublicHeader } from './Home.jsx';
-import { SCHOOL_EMAIL, SCHOOL_NAME } from './school.js';
-import './corners.css';
-
-const weeklyPlanner = [
-  SCHOOL_NAME,
-  'Weekly study planner',
-  '',
-  'Week of: ___________________',
-  'My most important deadline: ___________________',
-  '',
-  'Choose one subject and one concrete goal for each study block.',
-  'Day        | Subject       | Task or goal       | Done',
-  'Monday     |               |                    | [ ]',
-  'Tuesday    |               |                    | [ ]',
-  'Wednesday  |               |                    | [ ]',
-  'Thursday   |               |                    | [ ]',
-  'Friday     |               |                    | [ ]',
-  'Weekend    |               |                    | [ ]',
-  '',
-  'Questions to bring to class:',
-  '__________________________________________________',
-  '',
-].join('\n');
+import DirectoryPage from './DirectoryPage.jsx';
+import { DIKSHA_HOME, STUDY_PLANNER } from './resources.js';
+import { SCHOOL_EMAIL } from './school.js';
 
 const resources = [
   {
@@ -36,21 +15,20 @@ const resources = [
   {
     title: 'Weekly study planner',
     description: 'Use this editable template to organise assignments and revision for the week.',
-    href: 'data:text/plain;charset=utf-8,' + encodeURIComponent(weeklyPlanner),
+    ...STUDY_PLANNER,
     label: 'Download planner (TXT)',
-    download: 'northstar-weekly-study-planner.txt',
     icon: FileText,
   },
   {
     title: 'Digital learning materials',
     description: 'Browse textbooks, videos, and activities by grade or subject on DIKSHA.',
-    href: 'https://diksha.gov.in/',
+    href: DIKSHA_HOME,
     label: 'Explore DIKSHA',
     icon: BookOpen,
   },
   {
     title: 'Learning hub',
-    description: 'Browse class-wise notes, practice assignments, study materials, and videos.',
+    description: 'Find digital textbooks, your assignments, and study tools in one place.',
     href: '/learning',
     label: 'Open learning hub',
     icon: GraduationCap,
@@ -59,43 +37,38 @@ const resources = [
 
 export default function StudentCorner() {
   return (
-    <div className="school-site directory-page">
-      <PublicHeader route="/student-corner" />
-      <main id="main-content" tabIndex={-1}>
-        <section className="directory-hero" aria-labelledby="student-resources-heading">
-          <div className="site-section-inner">
-            <a className="directory-back" href="/">School homepage</a>
-            <h1 id="student-resources-heading">Student resources</h1>
-            <p>Plan your week, find important dates, and choose learning materials for your next class.</p>
+    <DirectoryPage
+      route="/student-corner"
+      id="student-resources-heading"
+      title="Student resources"
+      description="Plan your week, find important dates, and choose learning materials for your next class."
+      icon={GraduationCap}
+    >
+      <section className="directory-content" aria-label="Learning resources">
+        <ul className="directory-grid">
+          {resources.map(({ title, description, href, label, download, icon: Icon }) => (
+            <li className="directory-card directory-resource" key={title}>
+              <span className="site-card-icon"><Icon size={22} aria-hidden="true" /></span>
+              <h2>{title}</h2>
+              <p>{description}</p>
+              <a className="directory-action" href={href} download={download}>
+                {label}
+                {download ? <Download size={17} aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="directory-contact">
+          <BookOpen size={22} aria-hidden="true" />
+          <div>
+            <h2>Need help finding a resource?</h2>
+            <p>Ask the school office where to find a timetable, form, or class material.</p>
           </div>
-        </section>
-        <section className="directory-content" aria-label="Learning resources">
-          <ul className="directory-grid">
-            {resources.map(({ title, description, href, label, download, icon: Icon }) => (
-              <li className="directory-card directory-resource" key={title}>
-                <span className="site-card-icon"><Icon size={22} aria-hidden="true" /></span>
-                <h2>{title}</h2>
-                <p>{description}</p>
-                <a className="directory-action" href={href} download={download}>
-                  {label}
-                  {download ? <Download size={17} aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div className="directory-contact">
-            <BookOpen size={22} aria-hidden="true" />
-            <div>
-              <h2>Need help finding a resource?</h2>
-              <p>Ask the school office where to find a timetable, form, or class material.</p>
-            </div>
-            <a className="directory-action" href={'mailto:' + SCHOOL_EMAIL}>
-              Email the school office <ArrowRight size={17} aria-hidden="true" />
-            </a>
-          </div>
-        </section>
-      </main>
-      <PublicFooter />
-    </div>
+          <a className="directory-action" href={'mailto:' + SCHOOL_EMAIL}>
+            Email the school office <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+    </DirectoryPage>
   );
 }

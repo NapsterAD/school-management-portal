@@ -41,7 +41,8 @@ Open a PR from the fork branch to **Priyanshu-Sinha176/school-management-portal 
 | --- | --- |
 | Install and build | A clean `npm ci` and `npm run build` complete on the chosen Node version. |
 | Attendance regression checks | `npm test` verifies persisted dates, the linked parent history, older demo data, and storage failure. |
-| Public routes | Open and refresh `/`, `/teacher-corner`, and `/student-corner`. Header and directory links lead to the intended destination. |
+| Public routes | Open and refresh `/`, `/teacher-corner`, `/student-corner`, `/learning`, `/admissions`, `/calendar`, `/curriculum`, `/contact`, and `/school-information`. Use the footer and homepage actions to traverse the public information journeys. Check that section destinations clear the sticky header and take turns as the active link while scrolling or using Back and Forward. |
+| Public family information | On Admissions, confirm every field has a visible and programmatic label. The form should prepare an email draft and explicitly state that the website has not sent it. On Calendar, download the `.ics` file and check its event titles and dates. On Public information, distinguish available content from documents marked pending. |
 | Parent demo | Open `/portal`, sign in as Parent, and confirm the dashboard, homework, attendance, fee details, and announcements can be opened. |
 | Teacher demo | Open `/portal?role=teacher`, sign in as Teacher, and confirm the roster, attendance, homework, and announcements can be opened. Verify a saved absence after navigating away and after reload. |
 | Mobile and keyboard | At about 390 px and at 200% browser zoom, check that key actions remain reachable. Use Tab, Enter, and Escape to check visible focus, navigation, and dialogs. |

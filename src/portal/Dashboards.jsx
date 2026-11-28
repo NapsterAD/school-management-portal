@@ -30,7 +30,7 @@ function getLatestNotice(announcements) {
 
 function AttentionRow({ category, title, detail, Icon, action, onOpen, primary }) {
   return (
-    <li className="dash-attention-row">
+    <li className="dash-attention-row" data-category={category}>
       <span className="dash-task-icon" aria-hidden="true"><Icon size={20} /></span>
       <div className="dash-task-content">
         <p className="dash-category">{category}</p>
@@ -89,11 +89,11 @@ export function ParentOverview({ data, setPage, attendance = [], today }) {
   );
 
   return (
-    <div className="portal-dashboard">
+    <div className="portal-dashboard dash-parent">
       {student && (
         <div className="dash-student-context">
-          <GraduationCap size={23} aria-hidden="true" />
-          <div><strong>{student.name}</strong><span>Class {student.class}</span></div>
+          <span className="dash-student-icon"><GraduationCap size={27} aria-hidden="true" /></span>
+          <div><span>Class {student.class}</span><strong>{student.name}</strong></div>
         </div>
       )}
       <section className="dash-panel" aria-labelledby="parent-priorities">
@@ -131,7 +131,7 @@ export function ParentOverview({ data, setPage, attendance = [], today }) {
           <SummaryLink
             label="Attendance history"
             value={recorded ? `${Math.round(present / recorded * 100)}% present` : 'No marks yet'}
-            description={recorded ? `${present} present · ${absent} absent` : 'Saved days will appear here'}
+            description={recorded ? `${present} present of ${recorded} records` : 'Saved days will appear here'}
             onOpen={() => setPage('attendance')}
             Icon={CalendarCheck}
           />
@@ -155,7 +155,7 @@ export function TeacherOverview({ data, setPage, onModal, today, summary }) {
   const pendingCount = data.homework.filter((assignment) => assignment.status === 'Pending').length;
 
   return (
-    <div className="portal-dashboard">
+    <div className="portal-dashboard dash-teacher">
       <section className="dash-teacher-today" aria-labelledby="teacher-today">
         <div className="dash-today-content">
           <p className="dash-category">Today · <DateText date={today} /></p>
@@ -166,8 +166,8 @@ export function TeacherOverview({ data, setPage, onModal, today, summary }) {
           </button>
         </div>
         <dl className="dash-attendance-counts">
-          <div><dt>Present</dt><dd>{present}</dd></div>
-          <div><dt>Absent</dt><dd>{absent}</dd></div>
+          <div data-tone="present"><dt>Present</dt><dd>{present}</dd></div>
+          <div data-tone="absent"><dt>Absent</dt><dd>{absent}</dd></div>
           <div><dt>Unmarked</dt><dd>{unmarked}</dd></div>
         </dl>
       </section>
@@ -202,7 +202,7 @@ export function Fees({ data, today }) {
   const { tuition, transport, paid, due, dueDate, tuitionPaidOn } = data.fees;
 
   return (
-    <div className="portal-dashboard">
+    <div className="portal-dashboard dash-fees">
       <section className="dash-panel" aria-labelledby="fees-summary">
         <div className="dash-panel-head"><h2 id="fees-summary">Fee summary</h2></div>
         <dl className="dash-fee-total">

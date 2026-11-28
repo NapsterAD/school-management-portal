@@ -10,8 +10,15 @@ For the project structure, development workflow, proposed implementation plan, a
 - `/teacher-corner` — Faculty directory.
 - `/student-corner` — Student resources, including a sample study planner and school notices.
 - `/learning` — Learning hub with class notes, assignments, study materials, and educational resources.
+- `/admissions` — Admissions status, entry grades, preparation steps, and an accessible email-enquiry flow.
+- `/calendar` — Term dates and school events with an importable `.ics` calendar download.
+- `/curriculum` — Stage-by-stage curriculum overview and learning areas.
+- `/contact` — Office hours, phone, email, and directions.
+- `/school-information` — Public information links and the status of school-supplied documents.
 - `/portal` — Portal sign-in with Parent selected by default.
 - `/portal?role=teacher` — Portal sign-in with Teacher selected by default.
+
+The public site was shaped by a [50-school Indian website benchmark](docs/ai-ready/SCHOOL-BENCHMARK.md). The full [interactive evidence report](docs/ai-ready/benchmarks/indian-school-websites-2026-11-28.html) contains each school, rank, official site, sampled pages, and observed public features.
 
 ## Run locally
 
@@ -45,4 +52,4 @@ Read the [collaboration guide](docs/ai-ready/COLLABORATION.md) for roles, assign
 
 The portal is a front-end prototype with demo authentication and browser-local storage. Use fictional records while developing or testing. A production release with real student information requires server-side authentication, authorization, and shared storage. [Architecture guide](docs/ai-ready/ARCHITECTURE.md)
 
-Replace placeholder school branding, contact details, statistics, and notices with school-approved public content. Keep student records in authorized views once a production backend is available.
+Replace placeholder school branding, contact details, admissions dates, calendar events, document statuses, statistics, and notices with school-approved public content. The Admissions form prepares an email draft in the visitor's mail app. Connect it to a controlled staff queue if the school wants direct website submissions. Keep student records in authorized views once a production backend is available.

@@ -1,5 +1,5 @@
 import React, { useId, useLayoutEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { BookOpen, Megaphone, X } from 'lucide-react';
 import './portal-forms.css';
 
 const subjects = ['Mathematics', 'Science', 'English', 'History', 'Computer Science'];
@@ -10,6 +10,7 @@ export default function PortalDialog({ kind, onClose, onSubmit, error }) {
   const id = useId();
   const isHomework = kind === 'homework';
   const title = isHomework ? 'Add homework' : 'Publish announcement';
+  const Icon = isHomework ? BookOpen : Megaphone;
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -41,7 +42,10 @@ export default function PortalDialog({ kind, onClose, onSubmit, error }) {
     >
       <div className="portal-dialog-card">
         <header className="portal-dialog-header">
-          <h2 id={`${id}-heading`}>{title}</h2>
+          <div className="portal-dialog-title">
+            <span><Icon size={20} aria-hidden="true" /></span>
+            <h2 id={`${id}-heading`}>{title}</h2>
+          </div>
           <button className="portal-dialog-close" type="button" onClick={onClose} aria-label="Close dialog">
             <X size={21} aria-hidden="true" />
           </button>

@@ -19,6 +19,7 @@ This handbook gives people and coding agents enough context to contribute to the
 | [Collaboration](COLLABORATION.md) | Access, roles, issue types, assignment rules, review expectations, and delivery workflow |
 | [Project board](PROJECT-BOARD.md) | Board fields, views, automation rules, status definitions, and prepared task backlog |
 | [Roadmap](ROADMAP.md) | Goals, proposed milestones, dependencies, and acceptance criteria |
+| [50-school benchmark](SCHOOL-BENCHMARK.md) | Sample method, public-site evidence, implemented gaps, design direction, and release conditions |
 | [Web and mobile UX reference](DESIGN-RESOURCES.md) | Audit findings, resources from Android Video Downloader, shared journeys, and platform checks |
 | [Project log](PROJECT-LOG.md) | Dated evidence, decisions still open, and a reusable handoff format |
 | [Agent guide](../../AGENTS.md) | The repository entry point for coding agents |
@@ -28,5 +29,6 @@ This handbook gives people and coding agents enough context to contribute to the
 - [Upstream repository](https://github.com/Priyanshu-Sinha176/school-management-portal)
 - [Live school website](https://school-management-portal-virid.vercel.app/)
 - [Live parent demo](https://school-management-portal-virid.vercel.app/portal) and [live teacher demo](https://school-management-portal-virid.vercel.app/portal?role=teacher)
+- [50-school interactive evidence report](benchmarks/indian-school-websites-2026-11-28.html)
 
 Keep facts about current behavior aligned with the source and deployment. Update the architecture guide when routes or data flows change, the development guide when setup or checks change, and the roadmap when a milestone is approved or completed.
