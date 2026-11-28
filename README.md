@@ -1,8 +1,14 @@
 # School Website + Teacher/Parent Portal
 
-A React + Vite school website built around the uploaded `teacher-student-portal.zip` project. [Live demo](https://school-management-portal-virid.vercel.app/)
+A React + Vite school website with Parent and Teacher dashboards.
 
 For the project structure, development workflow, proposed implementation plan, and project history, start with the [contributor handbook](docs/ai-ready/README.md).
+
+## Live demo
+
+- [School website](https://school-management-portal-virid.vercel.app/)
+- [Parent portal](https://school-management-portal-virid.vercel.app/portal)
+- [Teacher portal](https://school-management-portal-virid.vercel.app/portal?role=teacher)
 
 ## Pages
 
