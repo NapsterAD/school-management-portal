@@ -2,7 +2,7 @@
 
 [Handbook home](README.md) · [Project board plan](PROJECT-BOARD.md) · [Development workflow](DEVELOPMENT.md)
 
-This guide defines how maintainers, collaborators, contributors, designers, and coding agents work in the repository. The goal is one visible owner, one source of truth, and a clear path from an idea to a reviewed pull request.
+Start with the [GitHub quick start](GITHUB-QUICK-START.md) for the everyday contribution steps. This guide covers how the team assigns work, reviews changes, and prepares releases.
 
 ## Current repository access
 
@@ -18,6 +18,13 @@ Write access allows direct branch updates in the upstream repository. The team s
 
 ## Roles and responsibilities
 
+| Team member | Owns |
+| --- | --- |
+| Priyanshu | Backend, permissions, data storage, and releases |
+| NapsterAD | Frontend, UI/UX, accessibility, and mobile design handoff |
+| Hari | Data definitions, fictional test datasets, reports, totals, and exports |
+| Manish | QA, bug reproduction, and verification of fixes on the affected devices |
+
 | Role | Responsibilities |
 | --- | --- |
 | Repository owner | Owns the repository, branch protection, deployment, access, real-data policy, and final release approval. |
@@ -28,6 +35,12 @@ Write access allows direct branch updates in the upstream repository. The team s
 | Coding agent | Reads the handbook, confirms scope in the issue, preserves existing behavior, updates documentation, and reports verification honestly. |
 
 One person can hold more than one role. An issue still needs one accountable assignee.
+
+## Team whiteboard
+
+Use the team's Miro board for sketches, user flows, and planning. Ask for the board link or an invitation in the private team Discord channel if you need access.
+
+When the team agrees on a change, summarize the decision and acceptance criteria in the GitHub issue. Include a shareable sketch or a short description so teammates and coding assistants can work from the issue.
 
 ## Working agreements
 

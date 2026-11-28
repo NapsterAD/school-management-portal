@@ -52,6 +52,8 @@ In the teacher demo, select a school date, mark the class, and save. Marks are s
 
 ## Contributing and project management
 
+New to GitHub? Follow the [first contribution guide](docs/ai-ready/GITHUB-QUICK-START.md). If you're working with a coding assistant, copy the [AI task context template](docs/ai-ready/AI-CONTEXT-TEMPLATE.md).
+
 Start substantial changes with a structured issue. The repository includes design, bug, and accessibility issue forms with `NapsterAD` as the default assignee, a pull-request template, review ownership, and a defined project-board workflow.
 
 Read the [collaboration guide](docs/ai-ready/COLLABORATION.md) for roles, assignments, review rules, and branch protection. Use the [project-board plan](docs/ai-ready/PROJECT-BOARD.md) for fields, statuses, automation, and the prepared task backlog.
