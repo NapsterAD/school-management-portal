@@ -19,6 +19,15 @@
         ],
         "createdAt": "2026-12-01T00:36:40.114Z",
         "reason": "assistant review: the only matched declaration is the full-height structural divider between the persistent portal navigation sidebar and main workspace, not an accent bar on a rounded box"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/ai-ready/benchmarks/indian-school-websites-2026-11-28.html"
+        ],
+        "createdAt": "2026-12-01T08:11:10.841Z",
+        "reason": "assistant review: bordered scroll wrapper contains table cells with .75rem vertical and .65rem horizontal padding, so rendered text is already inset beyond the rule minimum"
       }
     ]
   }
