@@ -24,6 +24,7 @@ This handbook gives people and coding agents enough context to contribute to the
 | [Professional staff UI](STAFF-UI-GUIDELINES.md) | Staff density tokens, tables, saved filters, exports, bulk actions, activity states, and screen evidence |
 | [Stitch screen map](STITCH-SCREEN-MAP.md) | All 22 reference screens mapped to responsive routes and print states |
 | [Production integration contract](PRODUCTION-INTEGRATION.md) | Backend, identity, permissions, API, audit, recovery, and release boundaries |
+| [Backend workflows by page](BACKEND-PAGE-WORKFLOWS.md) | Per-route APIs, permissions, write flows, acceptance checks, ownership, and delivery order |
 | [Project log](PROJECT-LOG.md) | Dated evidence, decisions still open, and a reusable handoff format |
 | [Agent guide](../../AGENTS.md) | The repository entry point for coding agents |
 

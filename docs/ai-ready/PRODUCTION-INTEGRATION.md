@@ -2,6 +2,8 @@
 
 This document is the handoff between the current fictional browser demo and a future production service. The current screens validate navigation, content hierarchy, role visibility, responsive behavior, and failure messages. They do not authenticate a real person, protect real records, transfer money, publish grades, track vehicles, or authorize campus access.
 
+Use [BACKEND-PAGE-WORKFLOWS.md](BACKEND-PAGE-WORKFLOWS.md) as the implementation queue for each public page, portal view, operations module, and printable document. This contract remains the source of truth for shared security and release requirements.
+
 ## Decisions required before backend work
 
 The maintainers must approve the identity provider, backend runtime, database, hosting region, school data owner, retention periods, backup targets, and incident owner. They must also define parent–student, teacher–class, and staff-role assignment processes. Do not add real records until these decisions and a privacy review are recorded.
