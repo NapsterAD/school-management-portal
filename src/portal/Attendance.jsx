@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Download, Search } from 'lucide-react';
+import { Bell, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Download, FileText, MessageSquareText, Search, SlidersHorizontal } from 'lucide-react';
 import {
   ATTENDANCE_STATES,
   DEMO_CLASS_ID,
@@ -52,8 +52,9 @@ function StudentMark({ student, mark, onChange }) {
   );
 }
 
-function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
+function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts, compact }) {
   const [feedback, setFeedback] = useState(null);
+  const [utilityStatus, setUtilityStatus] = useState('');
   const [view, setView] = useStoredView('northstar-teacher-attendance-view', 'all', ['all', 'unmarked', 'absent', 'present']);
   const [query, setQuery] = useState('');
 
@@ -150,6 +151,7 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
   }
 
   return (
+    <div className="attendance-workspace">
     <section className="attendance-page" aria-labelledby="attendance-roster-title">
       <header className="attendance-header">
         <div>
@@ -204,25 +206,33 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
           </button>
         </div>
 
-        <div className="staff-filterbar attendance-filterbar">
-          <label className="staff-filter-field">
-            <span>Show</span>
-            <select value={view} onChange={event => setView(event.currentTarget.value)}>
-              <option value="all">All students</option>
-              <option value="unmarked">Needs marking</option>
-              <option value="absent">Absent</option>
-              <option value="present">Present</option>
-            </select>
-          </label>
-          <label className="staff-search-field">
-            <span>Find a student</span>
-            <span><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} placeholder="Name or student ID" /></span>
-          </label>
-          <button className="staff-secondary-action" type="button" onClick={exportRoster}>
-            <Download size={16} aria-hidden="true" /> Export view
-          </button>
-          <span className="staff-view-count" role="status">{visibleStudents.length} of {students.length} shown</span>
-        </div>
+        <details className="attendance-filters" open={!compact}>
+          <summary>
+            <SlidersHorizontal size={17} aria-hidden="true" />
+            <span>Filters and export</span>
+            <small>{visibleStudents.length} of {students.length} shown</small>
+            <ChevronDown className="attendance-filters-chevron" size={17} aria-hidden="true" />
+          </summary>
+          <div className="staff-filterbar attendance-filterbar">
+            <label className="staff-filter-field">
+              <span>Show</span>
+              <select value={view} onChange={event => setView(event.currentTarget.value)}>
+                <option value="all">All students</option>
+                <option value="unmarked">Needs marking</option>
+                <option value="absent">Absent</option>
+                <option value="present">Present</option>
+              </select>
+            </label>
+            <label className="staff-search-field">
+              <span>Find a student</span>
+              <span><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} placeholder="Name or student ID" /></span>
+            </label>
+            <button className="staff-secondary-action" type="button" onClick={exportRoster}>
+              <Download size={16} aria-hidden="true" /> Export view
+            </button>
+            <span className="staff-view-count" role="status">{visibleStudents.length} of {students.length} shown</span>
+          </div>
+        </details>
 
         {!students.length ? (
           <p className="attendance-empty">No students are assigned to this class yet.</p>
@@ -253,6 +263,35 @@ function TeacherAttendance({ data, update, date, setDate, drafts, setDrafts }) {
         </div>
       </form>
     </section>
+    <aside className="attendance-side" aria-label="Class attendance context">
+      <section className="attendance-side-panel" aria-labelledby="attendance-communication-title">
+        <h3 id="attendance-communication-title">Guardian communication</h3>
+        <p>Prepare a class update after the register is saved. This prototype does not send messages.</p>
+        <div className="attendance-side-actions">
+          <button type="button" onClick={() => setUtilityStatus('Guardian update prepared in prototype mode. No message was sent.')}>
+            <MessageSquareText size={16} aria-hidden="true" /> Prepare update
+          </button>
+          <button type="button" onClick={() => setUtilityStatus('Attendance reminder prepared in prototype mode. No notification was sent.')}>
+            <Bell size={16} aria-hidden="true" /> Prepare reminder
+          </button>
+        </div>
+        <p className="attendance-utility-status" role="status">{utilityStatus}</p>
+      </section>
+      <section className="attendance-side-panel" aria-labelledby="attendance-slips-title">
+        <div className="attendance-side-heading"><h3 id="attendance-slips-title">Pending parent slips</h3><span>2 demo</span></div>
+        <ul className="attendance-slip-list">
+          <li><FileText size={17} aria-hidden="true" /><span><strong>Diya Sharma</strong><small>Medical leave · 2 days</small></span><button type="button" onClick={() => setUtilityStatus('Diya Sharma’s synthetic leave slip opened for review.')}>Review</button></li>
+          <li><FileText size={17} aria-hidden="true" /><span><strong>Myra Das</strong><small>Family event · 1 day</small></span><button type="button" onClick={() => setUtilityStatus('Myra Das’s synthetic leave slip opened for review.')}>Review</button></li>
+        </ul>
+      </section>
+      <section className="attendance-side-panel" aria-labelledby="attendance-assessment-title">
+        <h3 id="attendance-assessment-title">Assessment handoff</h3>
+        <p>35 of 38 synthetic score records are ready for academic review.</p>
+        <progress max="38" value="35">35 of 38</progress>
+        <a href="/operations?module=exams">Open Exams prototype</a>
+      </section>
+    </aside>
+    </div>
   );
 }
 
@@ -294,8 +333,8 @@ function ParentAttendance({ data }) {
   );
 }
 
-export default function PortalAttendance({ data, teacher, update, date, setDate, drafts, setDrafts }) {
+export default function PortalAttendance({ data, teacher, update, date, setDate, drafts, setDrafts, compact }) {
   return teacher ? (
-    <TeacherAttendance data={data} update={update} date={date} setDate={setDate} drafts={drafts} setDrafts={setDrafts} />
+    <TeacherAttendance data={data} update={update} date={date} setDate={setDate} drafts={drafts} setDrafts={setDrafts} compact={compact} />
   ) : <ParentAttendance data={data} />;
 }

@@ -17,22 +17,22 @@ Professional does not mean visually plain. The staff mode creates trust through 
 
 | Token | Family mode | Staff mode |
 | --- | --- | --- |
-| Page title | 30–72 px, Poppins | 25–33 px, Segoe UI Variable |
+| Page title | Northstar Display headings | 25–33 px, Segoe UI Variable |
 | Body | 15–16 px | 13–15 px |
-| Card radius | 20–28 px | 8–12 px |
+| Card radius | About 14 px | About 11 px |
 | Card shadow | Soft | None |
 | Section spacing | 20–32 px | 12–20 px |
-| Page surface | Lavender tint | Neutral grey |
+| Page surface | Lavender paper | Cool neutral canvas |
 | Brand usage | Large accent fields | Logo, selected state, and primary action |
 | Status color | Illustrative accents | Present, absent, due, overdue, and warning meaning |
 
-The staff palette uses white surfaces, `#f3f5f8` canvas, `#172033` primary text, `#566277` secondary text, `#d9dfe9` borders, and `#294a82` for operational actions. The indigo logo remains the shared school identity.
+The staff palette uses a `#0d0a35` navigation rail, white record surfaces, a `#f2f3f8` canvas, `#1c1c2d` primary text, and `#4e45d5` for operational actions. The active navigation row uses a lighter navy field with indigo action states. The school mark and wordmark carry across both modes.
 
 ## Staff primitives
 
-### Context strip
+### Today's attendance
 
-Keep school year, class, enrollment, and attention status visible below the page title. Teachers should not have to infer the active class or date.
+Keep the class, school date, enrollment progress, and counts beside one attendance action. The wide top bar carries the academic year and class for other staff views.
 
 ### Needs attention
 
@@ -60,13 +60,15 @@ After a successful write, record a short activity entry with the action and scho
 
 | Route | Staff behavior |
 | --- | --- |
-| Portal overview | Class and year context, attendance exceptions, pending assignments, notice priority, compact actions, recent activity |
+| Portal overview | Today's attendance, pending assignments, notice priority, compact actions, and recent activity |
 | Attendance | Saved roster view, search, status filter, exception ordering, CSV export, bulk mark-unmarked-present |
 | Students | Sortable roster, attendance-risk filters, selection, export view, export selected |
 | Homework | Saved all, pending, submitted, and overdue views, search, table, CSV export, remove with undo |
 | Announcements | Category view, search, table, CSV export, publishing action |
+| Operations | Role-scoped modules, record review, explicit browser-local save boundary, audit activity, and protected printable documents |
+| Analytics | Read-only cross-module fixture metrics and browser-local audit activity for the analyst role |
 
-The parent workspace keeps its existing friendly need-to-know layout.
+The Parent workspace leads with the student, then shows items that need attention and summary links.
 
 ## Implementation
 
@@ -75,6 +77,7 @@ The parent workspace keeps its existing friendly need-to-know layout.
 - Staff shell and table styles live in [portal-shell.css](../../src/portal/portal-shell.css).
 - Dashboard and attention patterns live in [portal-dashboards.css](../../src/portal/portal-dashboards.css).
 - Saved activity uses the existing browser-local data boundary in [portalData.js](../../src/portal/portalData.js).
+- Operations permissions and demo sessions live in [demoAuth.js](../../src/auth/demoAuth.js); record writes and audit events live in [operationsState.js](../../src/suite/operationsState.js).
 - Desktop and phone examples are in [the staff capture set](assets/staff-density/README.md).
 
 ## Verification

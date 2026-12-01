@@ -23,13 +23,20 @@ import {
   schoolNotices,
 } from './school.js';
 import { useFragmentNavigation, useScrollInsets } from './scroll.js';
-import campusImage from './assets/northstar-campus.webp';
+import campusImage from './assets/northstar-campus-photo.webp';
+import NorthstarPathway from './NorthstarPathway.jsx';
 import './home.css';
 
 const learningStages = [
   { title: 'Primary education', description: 'Build confidence in reading, writing, and mathematics through guided practice.', Icon: BookOpen },
   { title: 'Secondary education', description: 'Explore science, languages, and social studies through classwork and projects.', Icon: School },
   { title: 'Senior secondary', description: 'Discuss subject choices and next steps with the school office.', Icon: GraduationCap },
+];
+
+const schoolServices = [
+  { href: '/calendar', label: 'School calendar', description: 'Term dates and upcoming events', Icon: CalendarDays },
+  { href: '/student-corner', label: 'Student resources', description: 'Study planner and learning materials', Icon: BookOpen },
+  { href: '/contact', label: 'School office', description: 'Office hours and directions', Icon: Phone },
 ];
 
 const noticeMonth = new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' });
@@ -205,64 +212,79 @@ export default function Home() {
       <main id="main-content" tabIndex={-1}>
         <section className="site-hero" id="home" aria-labelledby="school-heading">
           <div className="hero-copy">
-            <span className="site-eyebrow"><MapPin size={15} aria-hidden="true" /> {SCHOOL_TOWN}</span>
             <h1 id="school-heading">Northstar <span>International School</span></h1>
-            <p>Find the latest school notices, admissions information, and learning resources for your family.</p>
+            <p>Find admissions information, school notices, and learning resources for your family.</p>
+            <div className="hero-actions">
+              <a className="ui-button ui-primary" href="/admissions">Explore admissions <ArrowRight size={18} aria-hidden="true" /></a>
+              <a className="ui-button ui-outline" href="#events">School notices</a>
+            </div>
             <ul className="hero-facts" aria-label="School profile">
               <li>{SCHOOL_PROFILE.board}</li>
               <li>{SCHOOL_PROFILE.grades}</li>
-              <li>{SCHOOL_PROFILE.academicYear} admissions</li>
+              <li><MapPin size={15} aria-hidden="true" /> {SCHOOL_TOWN}</li>
             </ul>
-            <div className="hero-actions">
-              <a className="ui-button ui-primary" href="#events">View school notices <ArrowRight size={18} aria-hidden="true" /></a>
-              <a className="ui-button ui-outline" href="/admissions">Explore admissions</a>
-            </div>
           </div>
-          <img className="hero-media" src={campusImage} width="1280" height="960" fetchPriority="high" alt="Illustration of students walking across the Northstar school courtyard" />
+          <figure className="hero-visual">
+            <img className="hero-media" src={campusImage} width="1440" height="810" fetchPriority="high" alt="Tree-lined courtyard in front of a brick school building" />
+            <span className="hero-opening-mark" aria-hidden="true"><School size={28} /><span>Northstar</span></span>
+            <figcaption>Illustrative campus image</figcaption>
+          </figure>
         </section>
 
-        <section className="site-section soft-section" id="events" tabIndex={-1} aria-labelledby="notices-heading">
-          <div className="site-section-inner">
-            <div className="site-section-heading-row">
-              <div className="site-section-head">
-                <h2 id="notices-heading">School notices</h2>
-                <p>School events, meetings and timetable updates.</p>
+        <nav className="site-services" aria-label="Family shortcuts">
+          <ul className="site-section-inner">
+            {schoolServices.map(({ href, label, description, Icon }) => (
+              <li key={href}>
+                <a href={href}>
+                  <Icon size={22} aria-hidden="true" />
+                  <span><strong>{label}</strong><small>{description}</small></span>
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="site-news">
+          <div className="site-section-inner site-news-grid">
+            <section className="site-notice-section" id="events" tabIndex={-1} aria-labelledby="notices-heading">
+              <div className="site-section-heading-row">
+                <div className="site-section-head">
+                  <h2 id="notices-heading">School notices</h2>
+                </div>
+                <a className="ui-button ui-outline" href="/calendar"><CalendarDays size={17} aria-hidden="true" /> Full calendar</a>
               </div>
-              <a className="ui-button ui-outline" href="/calendar"><CalendarDays size={17} aria-hidden="true" /> Full calendar</a>
-            </div>
-            <ul className="site-notices">
-              {schoolNotices.map(notice => (
-                <li className="notice-row" key={notice.title}>
-                  <time className="notice-date" dateTime={notice.date}>
-                    <span aria-hidden="true"><strong>{Number(notice.date.slice(-2))}</strong>{noticeMonth.format(new Date(notice.date))}</span>
-                    <span className="visually-hidden">{notice.dateLabel}</span>
-                  </time>
-                  <div>
-                    <h3>{notice.title}</h3>
-                    <p>{notice.detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+              <ul className="site-notices">
+                {schoolNotices.map(notice => (
+                  <li className="notice-row" key={notice.title}>
+                    <time className="notice-date" dateTime={notice.date}>
+                      <span aria-hidden="true"><strong>{Number(notice.date.slice(-2))}</strong>{noticeMonth.format(new Date(notice.date))}</span>
+                      <span className="visually-hidden">{notice.dateLabel}</span>
+                    </time>
+                    <div>
+                      <h3>{notice.title}</h3>
+                      <p>{notice.detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-        <section className="site-section" id="admissions" tabIndex={-1} aria-labelledby="admissions-heading">
-          <div className="site-section-inner site-admissions">
-            <span className="site-card-icon" aria-hidden="true"><GraduationCap size={26} /></span>
-            <div className="site-section-head">
-              <span className="site-status-label">{SCHOOL_PROFILE.admissionsStatus} · {SCHOOL_PROFILE.academicYear}</span>
-              <h2 id="admissions-heading">Admissions {SCHOOL_PROFILE.academicYear}</h2>
-              <p>Check entry grades, preparation steps, and how to ask the admissions team about a visit.</p>
-            </div>
-            <div className="site-admissions-actions">
-              <a className="ui-button ui-primary" href="/admissions">
-                View admissions <ArrowRight size={18} aria-hidden="true" />
-              </a>
-              <a href={'mailto:' + SCHOOL_EMAIL + '?subject=Admissions%20enquiry'}>Email the office</a>
-            </div>
+            <section className="site-admissions" id="admissions" tabIndex={-1} aria-labelledby="admissions-heading">
+              <div className="site-section-head">
+                <h2 id="admissions-heading">Admissions {SCHOOL_PROFILE.academicYear}</h2>
+                <p className="site-status-label">{SCHOOL_PROFILE.admissionsStatus}</p>
+                <p>Check entry grades, preparation steps, and how to ask the admissions team about a visit.</p>
+              </div>
+              <div className="site-admissions-actions">
+                <a className="ui-button ui-primary" href="/admissions">
+                  View admissions <ArrowRight size={18} aria-hidden="true" />
+                </a>
+                <a href={'mailto:' + SCHOOL_EMAIL + '?subject=Admissions%20enquiry'}>Email the office</a>
+              </div>
+            </section>
           </div>
-        </section>
+        </div>
 
         <section className="site-section soft-section" id="academics" tabIndex={-1} aria-labelledby="academics-heading">
           <div className="site-section-inner">
@@ -287,12 +309,15 @@ export default function Home() {
 
         <section className="site-section" id="about" tabIndex={-1} aria-labelledby="about-heading">
           <div className="site-section-inner site-about">
-            <div className="about-art" aria-hidden="true"><School size={88} /></div>
-            <div className="site-section-head">
-              <h2 id="about-heading">About Northstar</h2>
-              <p>Northstar brings students, teachers, and families together through classroom learning and school activities.</p>
-              <p>Find teaching teams in the faculty directory or help students prepare for classes with the resources below.</p>
+            <div className="site-about-copy">
+              <div className="site-section-head">
+                <h2 id="about-heading">About Northstar</h2>
+                <p>Northstar brings students, teachers, and families together through classroom learning and school activities.</p>
+                <p>Find teaching teams in the faculty directory or help students prepare for classes with the resources below.</p>
+              </div>
+              <a className="ui-button ui-outline" href="/school-information">Public school information <ArrowRight size={17} aria-hidden="true" /></a>
             </div>
+            <NorthstarPathway />
           </div>
         </section>
 

@@ -9,7 +9,6 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
 }
 
 .public-panel {
@@ -19,9 +18,11 @@
 .public-panel h2,
 .public-identity-card h2,
 .public-callout h2 {
-  font-size: clamp(1.3rem, 1.1rem + .8vw, 1.8rem);
-  font-weight: 800;
-  letter-spacing: -.04em;
+  color: var(--accent-strong);
+  font-family: var(--editorial-font);
+  font-size: clamp(1.55rem, 1.16rem + 1.05vw, 2.1rem);
+  font-weight: 400;
+  letter-spacing: -.028em;
   line-height: 1.2;
 }
 
@@ -50,8 +51,8 @@
 }
 
 .public-status-panel {
-  border-color: #d8eadf;
-  background: linear-gradient(120deg, #eff9f2, #f9fcfa 72%);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
 }
 
 .public-status-panel p {
@@ -80,7 +81,7 @@
   min-width: 0;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: var(--surface);
 }
 
@@ -105,7 +106,7 @@
 }
 
 .public-panel-tinted {
-  background: #faf8ff;
+  background: var(--surface-subtle);
 }
 
 .public-section-icon {
@@ -113,7 +114,7 @@
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border-radius: .88rem;
+  border-radius: var(--radius-control);
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
@@ -374,14 +375,14 @@
   padding: .28rem .5rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #faf9fd;
+  background: var(--surface-subtle);
   color: var(--muted);
   font-size: .75rem;
   font-weight: 700;
 }
 
 .public-identity-card {
-  background: #efebfc;
+  background: var(--accent-soft);
 }
 
 .public-identity-card p {

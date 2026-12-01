@@ -17,10 +17,13 @@ This handbook gives people and coding agents enough context to contribute to the
 | [Development](DEVELOPMENT.md) | Runtime, local commands, branch workflow, and smoke checks |
 | [Collaboration](COLLABORATION.md) | Access, roles, issue types, assignment rules, review expectations, and delivery workflow |
 | [Project board](PROJECT-BOARD.md) | Board fields, views, automation rules, status definitions, and prepared task backlog |
+| [Miro frontend/backend map](MIRO-WHITEBOARD.md) | Paste-ready whiteboard frames for product scope, frontend, backend, data, security, QA, mobile, ownership, and delivery dependencies |
 | [Roadmap](ROADMAP.md) | Goals, proposed milestones, dependencies, and acceptance criteria |
 | [50-school benchmark](SCHOOL-BENCHMARK.md) | Sample method, public-site evidence, implemented gaps, design direction, and release conditions |
 | [Web and mobile UX reference](DESIGN-RESOURCES.md) | Audit findings, resources from Android Video Downloader, shared journeys, and platform checks |
 | [Professional staff UI](STAFF-UI-GUIDELINES.md) | Staff density tokens, tables, saved filters, exports, bulk actions, activity states, and screen evidence |
+| [Stitch screen map](STITCH-SCREEN-MAP.md) | All 22 reference screens mapped to responsive routes and print states |
+| [Production integration contract](PRODUCTION-INTEGRATION.md) | Backend, identity, permissions, API, audit, recovery, and release boundaries |
 | [Project log](PROJECT-LOG.md) | Dated evidence, decisions still open, and a reusable handoff format |
 | [Agent guide](../../AGENTS.md) | The repository entry point for coding agents |
 
@@ -30,5 +33,6 @@ This handbook gives people and coding agents enough context to contribute to the
 - [Live school website](https://school-management-portal-virid.vercel.app/)
 - [Live parent demo](https://school-management-portal-virid.vercel.app/portal) and [live teacher demo](https://school-management-portal-virid.vercel.app/portal?role=teacher)
 - [50-school interactive evidence report](benchmarks/indian-school-websites-2026-11-28.html)
+- [Team Miro board](https://miro.com/app/board/uXjVEItQwbs=/)
 
 Keep facts about current behavior aligned with the source and deployment. Update the architecture guide when routes or data flows change, the development guide when setup or checks change, and the roadmap when a milestone is approved or completed.

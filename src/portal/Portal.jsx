@@ -14,6 +14,7 @@ import {
 import { readPortalData, STORAGE_KEY, writePortalData } from './portalData.js';
 import { downloadCsv, useStoredView } from './staffTools.js';
 import { SCHOOL_EMAIL, SCHOOL_NAME, SCHOOL_PROFILE } from '../school.js';
+import { clearDemoSession, readDemoSession, saveDemoSession } from '../auth/demoAuth.js';
 import { useScrollInsets } from '../scroll.js';
 import './portal-shell.css';
 
@@ -74,7 +75,11 @@ function initials(name) {
 
 function Portal() {
   const [data, setData] = useState(readPortalData);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const session = readDemoSession();
+    const requestedRole = new URLSearchParams(window.location.search).get('role') ?? 'parent';
+    return session && ['parent', 'teacher'].includes(session.role) && session.role === requestedRole ? session : null;
+  });
   const [location, setLocation] = useState({ page: 'overview' });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modal, setModal] = useState('');
@@ -169,6 +174,30 @@ function Portal() {
     setMobileOpen(false);
   }
 
+  function revealFocusedControl(event) {
+    const field = event.target;
+    if (!(field instanceof HTMLElement) || field.tabIndex < 0 || !field.matches(':focus-visible')) return;
+
+    const content = event.currentTarget;
+    const control = field.closest('.attendance-choice') ?? field;
+    // Wait for native focus scrolling before checking the sticky overlays.
+    window.requestAnimationFrame(() => {
+      if (document.activeElement !== field) return;
+
+      const top = (topbar.current?.getBoundingClientRect().bottom ?? 0) + 8;
+      const dockTop = mobileDock.current?.getBoundingClientRect().top ?? window.innerHeight;
+      const saveBar = content.querySelector('.attendance-save-bar[data-unsaved="true"]');
+      const saveTop = saveBar && !saveBar.contains(field) && window.getComputedStyle(saveBar).position === 'sticky'
+        ? saveBar.getBoundingClientRect().top
+        : window.innerHeight;
+      const bottom = Math.min(dockTop, saveTop) - 8;
+      const bounds = control.getBoundingClientRect();
+      if (bounds.top < top || bounds.bottom > bottom) {
+        window.scrollBy({ top: bounds.top < top ? bounds.top - top : bounds.bottom - bottom, behavior: 'instant' });
+      }
+    });
+  }
+
   function closeDrawer() {
     setMobileOpen(false);
     window.requestAnimationFrame(() => menuToggle.current?.focus());
@@ -200,6 +229,7 @@ function Portal() {
     window.history.replaceState(null, '', portalUrl(user.role, 'overview'));
     setAttendanceDrafts({});
     setAttendanceDate('');
+    clearDemoSession();
     setUser(null);
     setRemovedHomework(null);
     setLocation({ page: 'overview' });
@@ -208,11 +238,20 @@ function Portal() {
   }
 
   function login(account) {
+    const session = saveDemoSession(account);
+    if (!session) {
+      return false;
+    }
+    if (account.role === 'staff') {
+      window.location.assign(`/operations?role=${account.staffRole}`);
+      return true;
+    }
     const nextPage = readPortalPage(account.role);
     window.history.replaceState(null, '', portalUrl(account.role, nextPage));
     focusAfterNavigation.current = true;
     setLocation({ page: nextPage });
     setUser(account);
+    return true;
   }
 
   function openModal(kind) {
@@ -322,6 +361,17 @@ function Portal() {
             </button>
           ))}
         </nav>
+        {teacher && (
+          <nav className="portal-tool-links" aria-label="Teacher academic tools">
+            <p>Academic tools</p>
+            <a className="nav-item" href="/operations?module=learning&role=teacher">
+              <BookOpen size={18} aria-hidden="true" /> Learning hub <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a className="nav-item" href="/operations?module=exams&role=teacher">
+              <GraduationCap size={18} aria-hidden="true" /> Exams & reports <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </nav>
+        )}
         <div className="sidebar-bottom">
           <div className="help-card">
             <b>School office</b>
@@ -363,7 +413,7 @@ function Portal() {
             </div>
           </div>
         </header>
-        <main id="portal-main" className="content" tabIndex={-1}>
+        <main id="portal-main" className="content" tabIndex={-1} onFocus={revealFocusedControl}>
           <div className="page-heading">
             <div>
               <h1 ref={heading} tabIndex={-1}>{headingText}</h1>
@@ -376,36 +426,39 @@ function Portal() {
           <div role="alert">
             {feedback?.error && <p className="portal-feedback portal-feedback-error">{feedback.text}</p>}
           </div>
-          {page === 'overview' && (teacher
-            ? <TeacherOverview data={data} setPage={setPage} onModal={openModal} today={today} summary={getAttendanceSummary(data, DEMO_CLASS_ID, today)} activity={data.activity} />
-            : <ParentOverview data={data} setPage={setPage} today={today} attendance={getParentAttendance(data)} />
-          )}
-          {page === 'attendance' && (
-            <PortalAttendance
-              data={data}
-              teacher={teacher}
-              update={update}
-              drafts={attendanceDrafts}
-              setDrafts={setAttendanceDrafts}
-              date={attendanceDate || today}
-              setDate={setAttendanceDate}
-            />
-          )}
-          {page === 'homework' && (
-            <Homework
-              items={data.homework}
-              teacher={teacher}
-              today={today}
-              onAdd={() => openModal('homework')}
-              onRemove={removeHomework}
-              removed={removedHomework}
-              onUndo={undoRemoveHomework}
-            />
-          )}
-          {page === 'results' && !teacher && <Results items={data.results} />}
-          {page === 'fees' && !teacher && <Fees data={data} today={today} />}
-          {page === 'announcements' && <Announcements items={data.announcements} teacher={teacher} onAdd={() => openModal('announcement')} />}
-          {page === 'students' && teacher && <Students students={data.students} />}
+          <div className="portal-view" key={page}>
+            {page === 'overview' && (teacher
+              ? <TeacherOverview data={data} setPage={setPage} onModal={openModal} today={today} summary={getAttendanceSummary(data, DEMO_CLASS_ID, today)} activity={data.activity} />
+              : <ParentOverview data={data} setPage={setPage} today={today} attendance={getParentAttendance(data)} />
+            )}
+            {page === 'attendance' && (
+              <PortalAttendance
+                data={data}
+                teacher={teacher}
+                compact={compact}
+                update={update}
+                drafts={attendanceDrafts}
+                setDrafts={setAttendanceDrafts}
+                date={attendanceDate || today}
+                setDate={setAttendanceDate}
+              />
+            )}
+            {page === 'homework' && (
+              <Homework
+                items={data.homework}
+                teacher={teacher}
+                today={today}
+                onAdd={() => openModal('homework')}
+                onRemove={removeHomework}
+                removed={removedHomework}
+                onUndo={undoRemoveHomework}
+              />
+            )}
+            {page === 'results' && !teacher && <Results items={data.results} />}
+            {page === 'fees' && !teacher && <Fees data={data} today={today} />}
+            {page === 'announcements' && <Announcements items={data.announcements} teacher={teacher} onAdd={() => openModal('announcement')} />}
+            {page === 'students' && teacher && <Students students={data.students} />}
+          </div>
           <footer className="footer portal-footer">
             <span>{SCHOOL_NAME}</span>
             <a href="/">School website</a>

@@ -1,0 +1,257 @@
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-layout: 360ms;
+  --motion-focal: 760ms;
+  --motion-ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Keep drawers mounted so visibility and focus state can change without a layout flash. */
+@media (max-width: 62rem) {
+  .site-navigation {
+    display: grid;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-.45rem) scale(.985);
+    transform-origin: top center;
+  }
+
+  .site-navigation[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .site-navigation a::after { display: none; }
+}
+
+@media (max-width: 800px) {
+  .portal-app .sidebar,
+  .ops-app .ops-sidebar {
+    display: flex;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-100%);
+  }
+
+  .portal-app .sidebar.open,
+  .ops-app .ops-sidebar.open {
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+.hero-opening-mark {
+  position: absolute;
+  z-index: 4;
+  inset: 50% auto auto 50%;
+  display: grid;
+  min-width: 8rem;
+  justify-items: center;
+  gap: .35rem;
+  padding: .75rem 1rem;
+  border-radius: .65rem;
+  background: #fff;
+  color: var(--brand-deep);
+  font-family: var(--editorial-font);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.hero-opening-mark span { font-size: .84rem; font-weight: 800; }
+
+.hero-visual::before,
+.hero-visual::after {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background: var(--brand-deep);
+  content: "";
+  pointer-events: none;
+}
+
+.hero-visual::before { left: 0; transform: translateX(-101%); }
+.hero-visual::after { right: 0; transform: translateX(101%); }
+
+.portal-view { min-width: 0; }
+
+@keyframes northstar-gate-left {
+  0%, 14% { transform: translateX(0); }
+  100% { transform: translateX(-101%); }
+}
+
+@keyframes northstar-gate-right {
+  0%, 14% { transform: translateX(0); }
+  100% { transform: translateX(101%); }
+}
+
+@keyframes northstar-mark {
+  0%, 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.94); }
+}
+
+@keyframes northstar-image-settle {
+  from { transform: scale(1.025); }
+  to { transform: scale(1); }
+}
+
+@keyframes portal-view-enter {
+  from { opacity: .45; transform: translateX(.55rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes feedback-confirm {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes dialog-arrive {
+  from { opacity: 0; transform: translateY(.7rem) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes scrim-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.ui-button, .primary, .secondary, .staff-secondary-action, .staff-text-action, .ops-button, .directory-action) {
+    transition: background-color var(--motion-fast) ease-out,
+      border-color var(--motion-fast) ease-out,
+      color var(--motion-fast) ease-out,
+      box-shadow var(--motion-base) ease-out;
+  }
+
+  :is(.ui-button, .primary, .secondary, .staff-secondary-action, .ops-button, .directory-action) :is(.lucide-arrow-right, .lucide-arrow-up-right) {
+    transition: transform var(--motion-base) var(--motion-ease-out);
+  }
+
+  :is(.ui-button, .primary, .secondary, .staff-secondary-action, .ops-button, .directory-action):is(:hover, :focus-visible) :is(.lucide-arrow-right, .lucide-arrow-up-right) {
+    transform: translateX(.18rem);
+  }
+
+  .school-brand-icon svg,
+  .site-card-icon,
+  .site-services a > svg,
+  .nav-item > svg:first-child,
+  .portal-bottom-nav svg,
+  .ops-mobile-nav svg {
+    transition: transform var(--motion-base) var(--motion-ease-out), color var(--motion-fast) ease-out;
+  }
+
+  .school-brand:is(:hover, :focus-visible) .school-brand-icon svg { transform: rotate(-7deg) scale(1.06); }
+  .site-card.portal-card:is(:hover, :focus-visible) .site-card-icon { transform: translateY(-.16rem); }
+  .site-services a:is(:hover, :focus-visible) > svg:first-child { transform: scale(1.08); }
+  .nav-item:is(:hover, :focus-visible, .selected) > svg:first-child { transform: translateX(.14rem); }
+  .portal-bottom-nav button[aria-current] svg,
+  .portal-bottom-nav button[aria-expanded="true"] svg,
+  .ops-mobile-nav button[aria-current="page"] svg { transform: translateY(-.12rem) scale(1.08); }
+
+  .site-navigation a::after {
+    position: absolute;
+    inset: auto .55rem 0;
+    height: 2px;
+    background: var(--accent);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--motion-base) var(--motion-ease-out);
+  }
+
+  .site-navigation a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+
+  .site-navigation,
+  .portal-app .sidebar,
+  .ops-app .ops-sidebar {
+    transition: opacity var(--motion-base) ease-out,
+      visibility var(--motion-base) step-end,
+      transform var(--motion-layout) var(--motion-ease-out);
+  }
+
+  .site-navigation[data-open="true"],
+  .portal-app .sidebar.open,
+  .ops-app .ops-sidebar.open {
+    transition: opacity var(--motion-base) ease-out,
+      visibility 0s step-start,
+      transform var(--motion-layout) var(--motion-ease-out);
+  }
+
+  .hero-visual::before { animation: northstar-gate-left var(--motion-focal) var(--motion-ease-out) both; }
+  .hero-visual::after { animation: northstar-gate-right var(--motion-focal) var(--motion-ease-out) both; }
+  .hero-opening-mark { animation: northstar-mark 620ms ease-out both; }
+  .hero-media { animation: northstar-image-settle var(--motion-focal) var(--motion-ease-out) both; }
+
+  .site-card.portal-card,
+  .site-services a,
+  .public-contact-card,
+  .public-document-list li {
+    transition: background-color var(--motion-fast) ease-out,
+      border-color var(--motion-fast) ease-out,
+      box-shadow var(--motion-base) ease-out;
+  }
+
+  .site-card.portal-card strong svg,
+  .site-services a > svg:last-child {
+    transition: transform var(--motion-base) var(--motion-ease-out);
+  }
+
+  .site-card.portal-card:is(:hover, :focus-visible) strong svg,
+  .site-services a:is(:hover, :focus-visible) > svg:last-child { transform: translateX(.2rem); }
+
+  .public-field,
+  .staff-filter-field,
+  .staff-search-field {
+    transition: color var(--motion-fast) ease-out;
+  }
+
+  .public-field :is(input, select, textarea),
+  .staff-filter-field select,
+  .staff-search-field > span:last-child {
+    transition: border-color var(--motion-fast) ease-out,
+      box-shadow var(--motion-base) ease-out,
+      background-color var(--motion-fast) ease-out;
+  }
+
+  .portal-view { animation: portal-view-enter var(--motion-base) var(--motion-ease-out) both; }
+  .portal-feedback { animation: feedback-confirm 260ms var(--motion-ease-out) both; }
+
+  .attendance-choice,
+  .attendance-choice span,
+  .staff-table tbody tr,
+  .portal-record,
+  .ops-table tbody tr {
+    transition: background-color var(--motion-fast) ease-out,
+      border-color var(--motion-fast) ease-out,
+      color var(--motion-fast) ease-out,
+      box-shadow var(--motion-base) ease-out;
+  }
+
+  .portal-dialog[open],
+  dialog[open] { animation: dialog-arrive var(--motion-layout) var(--motion-ease-out) both; }
+  .portal-dialog[open]::backdrop,
+  dialog[open]::backdrop,
+  .portal-app .scrim,
+  .ops-app .ops-scrim { animation: scrim-arrive var(--motion-base) ease-out both; }
+}
+
+@supports selector(tr:has(input:checked)) {
+  .staff-table tbody tr:has(input:checked) { background: var(--accent-soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual::before,
+  .hero-visual::after { display: none; }
+
+  .hero-opening-mark { display: none; }
+
+  .site-navigation,
+  .portal-app .sidebar,
+  .ops-app .ops-sidebar { transform: none; }
+}

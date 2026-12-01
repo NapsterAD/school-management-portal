@@ -38,7 +38,7 @@ One person can hold more than one role. An issue still needs one accountable ass
 
 ## Team whiteboard
 
-Use the team's Miro board for sketches, user flows, and planning. Ask for the board link or an invitation in the private team Discord channel if you need access.
+Use the [team Miro board](https://miro.com/app/board/uXjVEItQwbs=/) for sketches, user flows, architecture, dependencies, and planning. The paste-ready [frontend and backend delivery map](MIRO-WHITEBOARD.md) defines the recommended frames, legend, ownership, delivery sequence, and decision parking lot. Ask for an invitation in the private team Discord channel if you need edit access.
 
 When the team agrees on a change, summarize the decision and acceptance criteria in the GitHub issue. Include a shareable sketch or a short description so teammates and coding assistants can work from the issue.
 

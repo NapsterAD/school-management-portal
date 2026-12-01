@@ -19,15 +19,15 @@ The [Indian school website benchmark](SCHOOL-BENCHMARK.md) sampled the first 50 
 
 The sample exposed the largest public journey gaps. Thirty-three schools offered an apply or enquiry entry, 30 exposed a map or directions, 27 offered tap-to-call, 17 exposed a public disclosure, 14 had a dated public calendar, and 16 exposed a school login or ERP entry. These are lower-bound counts from sampled public pages.
 
-Northstar now implements the public gaps that fit the current front-end architecture. Admissions has a dated gradient-style status panel, verified-fact slots, preparation guidance, and an email-draft enquiry flow. Calendar has an upcoming date list and `.ics` export. Contact combines call, email, office hours, and directions. Curriculum explains the three learning stages. Public information separates available content from documents that require school approval.
+Northstar now implements the public gaps that fit the current front-end architecture. Admissions has a dated status panel, verified-fact slots, preparation guidance, and an email-draft enquiry flow. Calendar has an upcoming date list and `.ics` export. Contact combines call, email, office hours, and directions. Curriculum explains the three learning stages. Public information separates available content from documents that require school approval.
 
 The [screen captures](assets/benchmark-update) cover each new public route at desktop and phone width. The live deployment and screen-reader review remain release checks.
 
 ## Professional staff mode
 
-The [staff UI guidelines](STAFF-UI-GUIDELINES.md) define the denser teacher and future office presentation. The teacher workspace uses neutral surfaces, 8–12 px corners, Segoe UI Variable, 25–33 px page titles, minimal shadows, and semantic status colors. Public and parent screens retain the more expressive Poppins headings, lavender surfaces, rounded cards, and family-focused language.
+The [staff UI guidelines](STAFF-UI-GUIDELINES.md) define the denser teacher and future office presentation. The teacher workspace uses a dark blue-green navigation rail, neutral content surfaces, compact corners, Segoe UI Variable, and semantic status colors. The public pages and Parent portal use Georgia display headings, warm ivory surfaces, and the same school brand.
 
-The signed-in staff shell adds class, academic-year, enrollment, and attention context below the page title. Overview prioritisation puts unmarked attendance, pending assignments, and urgent notices before general actions. Students, homework, and announcements have saved filter views, search, CSV export, and table layouts. Attendance supports a saved roster view, search, status filtering, exception ordering, bulk marking, and export. Successful teacher changes append to a recent activity list within the existing browser-local demo boundary.
+The wide staff toolbar shows the class and academic year. The overview starts with the school date, attendance counts, and one attendance action, then surfaces homework and notices. Students, homework, and announcements have saved filter views, search, CSV export, and table layouts. Attendance supports a saved roster view, search, status filtering, exception ordering, bulk marking, and export. Successful teacher changes append to a recent activity list within the existing browser-local demo boundary.
 
 The [staff screen captures](assets/staff-density) include the teacher overview, attendance, students, homework, announcements, mobile navigation, and a parent comparison. Review the staff mode at 1440, 390, and 320 px.
 
@@ -41,6 +41,29 @@ The source collection is `docs/AGENT_SKILLS_CATALOG.md` in the `Android_video_do
 | `MOBILE_APP_UI_DESIGN_REVIEW.md` · Primary task, UI states, and tokens | Give each screen one primary action. Pair status color with text, show a next step in empty and error states, and give contributors shared names for text, surface, focus, and status colors. Keep the teacher's class and date next to attendance controls. |
 | `P2_ACCESSIBILITY_SPEC.md` and `P2_FONT200_FIX_SPEC.md` · Text scaling and real-device verification | Let text-bearing controls grow and wrap. Keep labels, counts, and state legible at large text sizes. Test long student names, role navigation, date labels, and **Save attendance** in narrow layouts. |
 | `UI_UX_SKILLS_AUDIT_2026-11-25.md` · Verification evidence | Check the actual interaction and then capture the result. Record viewport or device, text size, theme, expected behavior, what happened, and which checks are still pending. Use the accessibility tree or screen reader alongside screenshots for semantics. |
+
+### Web redesign decisions
+
+| Catalog reference | Use in Northstar |
+| --- | --- |
+| [Better UI and interface review](https://github.com/jakubkrehel/skills) | Establish a readable serif display hierarchy on the public site and Parent portal. Keep the Teacher workspace compact, with a selected navigation row, plain data surfaces, and a clear primary task. |
+| [Baseline UI and accessibility](https://github.com/ibelick/ui-skills) | Reuse semantic tokens across route styles, test the shared controls at narrow widths, and use visible labels and focus states for key interactions. |
+| NOVA design review and font-scaling audit | Give the public homepage a clear admissions action. Keep notice dates, school location, and staff context readable as layouts narrow. On phones, group attendance filters and export under a disclosure so the teacher reaches the roster sooner. Verify attendance and dialog behavior alongside screen captures. |
+
+The [shared CSS tokens](../../src/style.css) define forest green, ivory, brass, and semantic status colors. The [homepage](../../src/Home.jsx) uses a full-width campus split, a family shortcut strip, dated notice rows, and a separate admissions panel. The [shared public page header](../../src/DirectoryPage.jsx) gives the remaining public routes the same identity. [Sign-in](../../src/portal/Login.jsx) uses a full-height campus and form split on desktop. [Parent overview](../../src/portal/Dashboards.jsx) groups tasks by deadline and notice, and the Teacher overview places the attendance register and classroom actions next to each other on wide screens.
+
+The [campus image](../../src/assets/northstar-campus-photo.webp) was made with the built-in image generator for the fictional school. The homepage captions the image as illustrative. Portal sign-in uses it decoratively alongside the sign-in form. [Image prompts](PROJECT-LOG.md#campus-image)
+
+### Polish and accessibility verification
+
+The review used Impeccable’s written audit guidance for the current implementation, Anthropic’s frontend-design guidance for hierarchy, and ibelick’s guidance for forms and keyboard focus. [Impeccable audit](https://raw.githubusercontent.com/pbakaus/impeccable/main/.agents/skills/impeccable/reference/audit.md) · [Frontend design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) · [Fixing accessibility](https://www.ui-skills.com/skills/ibelick/fixing-accessibility)
+
+| Finding | Verified result |
+| --- | --- |
+| The first notice began at 860 px on a 1366 × 768 viewport. | The first notice's date and title are visible in the initial laptop viewport. |
+| The Teacher overview showed two Mark attendance buttons. | One attendance action sits with the class, school date, and counts. Homework and notices have their own section. |
+| The sticky Save bar or bottom navigation covered focused controls during keyboard marking. | The active control stayed visible in the replay at 1366, 640, 390, and 320 px. Attendance still saved and reopened after sign-in. |
+| The sign-in error appeared separately from the fields, and the admissions jump kept focus on its link. | Sign-in fields identify the error and clear it on recovery. The admissions link moves focus to the enquiry and Tab reaches its first field. |
 
 ## Shared journeys and state
 

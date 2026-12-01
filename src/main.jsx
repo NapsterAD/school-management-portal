@@ -16,7 +16,11 @@ import {
   SchoolInformationPage,
 } from './PublicPages.jsx';
 import Portal from './portal/Portal.jsx';
+import OperationsSuite from './suite/OperationsSuite.jsx';
+import OperationsDocument from './suite/OperationsDocument.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import { SCHOOL_NAME } from './school.js';
+import './motion.css';
 
 function NotFound() {
   return (
@@ -41,6 +45,8 @@ const routes = {
   '/contact': { component: ContactPage, title: 'Contact' },
   '/school-information': { component: SchoolInformationPage, title: 'Public school information' },
   '/portal': { component: Portal, title: 'School portal' },
+  '/operations': { component: OperationsSuite, title: 'Operations prototype' },
+  '/operations-document': { component: OperationsDocument, title: 'Operations document' },
 };
 
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -49,6 +55,8 @@ document.title = path === '/' ? title : title + ' | ' + SCHOOL_NAME;
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <Page />
+    <ErrorBoundary>
+      <Page />
+    </ErrorBoundary>
   </React.StrictMode>
 );

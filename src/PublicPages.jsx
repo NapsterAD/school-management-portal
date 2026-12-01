@@ -193,7 +193,7 @@ export function AdmissionsPage() {
           </section>
         </div>
 
-        <section className="public-panel public-form-panel" id="admissions-enquiry" aria-labelledby="admissions-enquiry-heading">
+        <section className="public-panel public-form-panel" id="admissions-enquiry" tabIndex={-1} aria-labelledby="admissions-enquiry-heading">
           <div>
             <span className="public-section-icon"><Mail size={21} aria-hidden="true" /></span>
             <h2 id="admissions-enquiry-heading">Prepare an admissions enquiry</h2>

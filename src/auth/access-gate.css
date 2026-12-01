@@ -1,0 +1,53 @@
+.access-gate {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  align-content: center;
+  gap: 1.5rem;
+  padding: 2rem 1rem;
+  background: #f4f4fb;
+  color: #19182e;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+
+.access-gate > section {
+  display: grid;
+  width: min(100%, 32rem);
+  justify-items: center;
+  gap: .8rem;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid #ddddeb;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 18px 42px #1713440c;
+}
+
+.access-gate > section > span {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  border-radius: .8rem;
+  background: #eeecff;
+  color: #3730a3;
+}
+
+.access-gate h1 { margin: .15rem 0 0; font-size: clamp(1.6rem, 4vw, 2.25rem); letter-spacing: -.035em; }
+.access-gate p { max-width: 52ch; margin: 0; color: #626174; line-height: 1.6; }
+.access-gate section > a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  margin-top: .3rem;
+  padding: .65rem .9rem;
+  border-radius: .55rem;
+  background: #4e45d5;
+  color: #fff;
+  font-weight: 750;
+  text-decoration: none;
+}
+.access-gate section > a:hover { background: #3730a3; }
+.access-gate > small { color: #626174; }

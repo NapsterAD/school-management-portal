@@ -1,0 +1,25 @@
+{
+  "buildPath": "code",
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/portal/portal-shell.css"
+        ],
+        "createdAt": "2026-12-01T00:36:40.114Z",
+        "reason": "assistant review: the only matched declaration is the full-height structural divider between the persistent portal navigation sidebar and main workspace, not an accent bar on a rounded box"
+      }
+    ]
+  }
+}

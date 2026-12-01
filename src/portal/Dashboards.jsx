@@ -1,8 +1,8 @@
 import React from 'react';
-import { ArrowRight, BookOpen, CalendarCheck, CircleHelp, Clock3, GraduationCap, Megaphone, Users, Wallet } from 'lucide-react';
+import { ArrowRight, BookOpen, Bus, CalendarCheck, CircleHelp, GraduationCap, Megaphone, Users, Wallet } from 'lucide-react';
 
 import { DEMO_CLASS_ID, DEMO_PARENT_STUDENT_ID, formatAttendanceDate } from './attendance.js';
-import { SCHOOL_EMAIL, SCHOOL_PROFILE } from '../school.js';
+import { SCHOOL_EMAIL, SCHOOL_PROFILE, schoolCalendar } from '../school.js';
 import './portal-dashboards.css';
 
 const currency = new Intl.NumberFormat('en-IN', {
@@ -75,6 +75,89 @@ function StaffTaskRow({ tone, title, detail, action, onOpen, Icon }) {
   );
 }
 
+function ParentAcademicSnapshot({ results }) {
+  return (
+    <section className="dash-panel dash-academic-panel" aria-labelledby="parent-academic-snapshot">
+      <div className="dash-panel-head">
+        <div>
+          <h2 id="parent-academic-snapshot">Academic snapshot</h2>
+          <p>Published subject scores in this demo record.</p>
+        </div>
+      </div>
+      <ul className="dash-subject-list">
+        {results.map(result => (
+          <li key={result.subject}>
+            <div><strong>{result.subject}</strong><span>{result.grade}</span></div>
+            <meter min="0" max={result.total} value={result.score}>{result.score} of {result.total}</meter>
+            <span>{result.score}/{result.total}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ParentSchedule() {
+  return (
+    <section className="dash-panel dash-family-schedule" aria-labelledby="parent-family-schedule">
+      <div className="dash-panel-head">
+        <div>
+          <h2 id="parent-family-schedule">Deadlines and events</h2>
+          <p>School dates families may need next.</p>
+        </div>
+        <a className="staff-text-action" href="/calendar">Full calendar <ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
+      <ol className="dash-date-list">
+        {schoolCalendar.slice(0, 3).map(event => (
+          <li key={`${event.date}-${event.title}`}>
+            <time dateTime={event.date}><strong>{new Date(`${event.date}T00:00:00Z`).getUTCDate()}</strong><span>{new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' }).format(new Date(`${event.date}T00:00:00Z`))}</span></time>
+            <div><span>{event.type}</span><strong>{event.title}</strong><small>{event.time ?? event.audience}</small></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function CommutePlaceholder() {
+  return (
+    <section className="dash-panel dash-commute-panel" aria-labelledby="parent-commute">
+      <span className="dash-commute-icon" aria-hidden="true"><Bus size={23} /></span>
+      <div>
+        <h2 id="parent-commute">School transport</h2>
+        <p>Live route tracking is not connected in this prototype. Contact the school office for route information.</p>
+      </div>
+      <a className="dash-action" href={`mailto:${SCHOOL_EMAIL}?subject=School%20transport%20information`}>Ask the office</a>
+    </section>
+  );
+}
+
+const teacherSchedule = [
+  { time: '08:30', className: 'Class 12-B · Mathematics', room: 'Room 302', status: 'Completed' },
+  { time: '09:20', className: 'Class 11-A · Applied mathematics', room: 'Math lab 1', status: 'Completed' },
+  { time: '10:15', className: 'Class 10-A · Mathematics', room: 'Room 204', status: 'Current' },
+  { time: '11:45', className: 'Class 10-C · Remedial mathematics', room: 'Room 208', status: 'Upcoming' },
+];
+
+function TeacherSchedule() {
+  return (
+    <section className="dash-panel staff-schedule-panel" aria-labelledby="teacher-schedule">
+      <div className="dash-panel-head">
+        <div><h2 id="teacher-schedule">Today’s class schedule</h2><p>Synthetic timetable for the Teacher workspace prototype.</p></div>
+      </div>
+      <ol className="staff-schedule-list">
+        {teacherSchedule.map(item => (
+          <li key={`${item.time}-${item.className}`} data-current={item.status === 'Current' || undefined}>
+            <time>{item.time}</time>
+            <div><strong>{item.className}</strong><span>{item.room}</span></div>
+            <span className="staff-schedule-status">{item.status}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export function ParentOverview({ data, setPage, attendance = [], today }) {
   const pending = data.homework
     .filter((assignment) => assignment.status === 'Pending')
@@ -108,7 +191,11 @@ export function ParentOverview({ data, setPage, attendance = [], today }) {
       {student && (
         <div className="dash-student-context">
           <span className="dash-student-icon"><GraduationCap size={27} aria-hidden="true" /></span>
-          <div><span>Class {student.class}</span><strong>{student.name}</strong></div>
+          <div className="dash-student-copy">
+            <strong>{student.name}</strong>
+            <span>Class {student.class} · Academic year {SCHOOL_PROFILE.academicYear}</span>
+          </div>
+          <span className="dash-student-status">Linked student</span>
         </div>
       )}
       <section className="dash-panel" aria-labelledby="parent-priorities">
@@ -140,7 +227,7 @@ export function ParentOverview({ data, setPage, attendance = [], today }) {
       </section>
       <section className="dash-panel" aria-labelledby="parent-summary">
         <div className="dash-panel-head">
-          <h2 id="parent-summary">School summary</h2>
+          <h2 id="parent-summary">Progress at a glance</h2>
         </div>
         <div className="dash-summary-grid">
           <SummaryLink
@@ -159,6 +246,9 @@ export function ParentOverview({ data, setPage, attendance = [], today }) {
           />
         </div>
       </section>
+      <ParentAcademicSnapshot results={data.results} />
+      <ParentSchedule />
+      <CommutePlaceholder />
     </div>
   );
 }
@@ -176,85 +266,67 @@ export function TeacherOverview({ data, setPage, onModal, today, summary, activi
 
   return (
     <div className="portal-dashboard dash-teacher staff-dashboard">
-      <div className="staff-context-strip" aria-label="Class context">
-        <span><strong>Class {DEMO_CLASS_ID}</strong> Homeroom</span>
-        <span>{total} students</span>
-        <span>{SCHOOL_PROFILE.academicYear}</span>
-        <span className="staff-context-status">{unmarked ? `${unmarked} attendance items need attention` : 'Attendance complete'}</span>
-      </div>
-
       <section className="dash-teacher-today" aria-labelledby="teacher-today">
         <div className="dash-today-content">
-          <p className="dash-category">Today · <DateText date={today} /></p>
           <h2 id="teacher-today">Class {DEMO_CLASS_ID} attendance</h2>
+          <p className="dash-date"><DateText date={today} /></p>
           <p>{total ? `${marked} of ${total} students recorded` : 'No students are enrolled in this demo class.'}</p>
           <button className="dash-action dash-action-primary" onClick={() => setPage('attendance')} type="button">
-            {unmarked || !marked ? 'Mark attendance' : 'Review attendance'} <ArrowRight size={17} aria-hidden="true" />
+            {unmarked ? 'Mark attendance' : 'Review attendance'} <ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>
         <dl className="dash-attendance-counts">
+          <div><dt>Progress</dt><dd>{total ? `${marked}/${total}` : '—'}</dd></div>
           <div data-tone="present"><dt>Present</dt><dd>{present}</dd></div>
           <div data-tone="absent"><dt>Absent</dt><dd>{absent}</dd></div>
           <div><dt>Unmarked</dt><dd>{unmarked}</dd></div>
         </dl>
       </section>
 
-      <div className="staff-overview-grid">
-        <section className="dash-panel staff-attention-panel" aria-labelledby="teacher-attention">
-          <div className="dash-panel-head">
-            <div><h2 id="teacher-attention">Needs attention</h2><p>Items that affect today’s classroom work appear first.</p></div>
-          </div>
-          <ul className="staff-task-list">
-            <StaffTaskRow
-              tone={unmarked ? 'warning' : 'success'}
-              title={unmarked ? `${unmarked} students unmarked` : 'Attendance complete'}
-              detail={`Class ${DEMO_CLASS_ID} · ${formatAttendanceDate(today)}`}
-              action={unmarked ? 'Mark attendance' : 'Review'}
-              onOpen={() => setPage('attendance')}
-              Icon={CalendarCheck}
-            />
-            <StaffTaskRow
-              tone={overdueCount ? 'danger' : pendingCount ? 'warning' : 'success'}
-              title={`${pendingCount} pending assignments`}
-              detail={`${overdueCount} overdue · ${dueTodayCount} due today`}
-              action="Review homework"
-              onOpen={() => setPage('homework')}
-              Icon={BookOpen}
-            />
-            {notice && (
-              <StaffTaskRow
-                tone={notice.tag === 'Urgent' ? 'danger' : 'info'}
-                title={notice.title}
-                detail={`${notice.tag} · Published ${dates.format(new Date(`${notice.date}T00:00:00Z`))}`}
-                action="Read notice"
-                onOpen={() => setPage('announcements', `announcement-${notice.id}`)}
-                Icon={Megaphone}
-              />
-            )}
-          </ul>
-        </section>
+      <TeacherSchedule />
 
-        <section className="dash-panel staff-shortcuts-panel" aria-labelledby="teacher-actions">
-          <div className="dash-panel-head">
-            <div><h2 id="teacher-actions">Classroom actions</h2><p>Common tasks for Class {DEMO_CLASS_ID}.</p></div>
-          </div>
-          <div className="staff-action-list">
-            <button type="button" className="staff-action-row" onClick={() => onModal('homework')}>
-              <BookOpen size={18} aria-hidden="true" /><span><strong>Assign homework</strong><small>{pendingCount} currently pending</small></span><ArrowRight size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="staff-action-row" onClick={() => setPage('students')}>
-              <Users size={18} aria-hidden="true" /><span><strong>Open student roster</strong><small>{total} enrolled students</small></span><ArrowRight size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="staff-action-row" onClick={() => onModal('announcement')}>
-              <Megaphone size={18} aria-hidden="true" /><span><strong>Publish announcement</strong><small>Share a class update</small></span><ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="staff-session-note">
-            <Clock3 size={17} aria-hidden="true" />
-            <span>Use Review to confirm saved attendance before the end of the school day.</span>
-          </div>
-        </section>
-      </div>
+      <section className="dash-panel staff-shortcuts-panel" aria-labelledby="teacher-actions">
+        <div className="dash-panel-head">
+          <h2 id="teacher-actions">Classroom actions</h2>
+        </div>
+        <div className="staff-action-list">
+          <button type="button" className="staff-action-row" onClick={() => onModal('homework')}>
+            <BookOpen size={18} aria-hidden="true" /><span><strong>Assign homework</strong><small>{pendingCount} currently pending</small></span><ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <button type="button" className="staff-action-row" onClick={() => setPage('students')}>
+            <Users size={18} aria-hidden="true" /><span><strong>Open student roster</strong><small>{total} enrolled students</small></span><ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <button type="button" className="staff-action-row" onClick={() => onModal('announcement')}>
+            <Megaphone size={18} aria-hidden="true" /><span><strong>Publish announcement</strong><small>Share a class update</small></span><ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
+      <section className="dash-panel staff-attention-panel" aria-labelledby="teacher-attention">
+        <div className="dash-panel-head">
+          <h2 id="teacher-attention">Homework and notices</h2>
+        </div>
+        <ul className="staff-task-list">
+          <StaffTaskRow
+            tone={overdueCount ? 'danger' : pendingCount ? 'warning' : 'success'}
+            title={`${pendingCount} pending assignments`}
+            detail={`${overdueCount} overdue · ${dueTodayCount} due today`}
+            action="Review homework"
+            onOpen={() => setPage('homework')}
+            Icon={BookOpen}
+          />
+          {notice && (
+            <StaffTaskRow
+              tone={notice.tag === 'Urgent' ? 'danger' : 'info'}
+              title={notice.title}
+              detail={`${notice.tag} · Published ${dates.format(new Date(`${notice.date}T00:00:00Z`))}`}
+              action="Read notice"
+              onOpen={() => setPage('announcements', `announcement-${notice.id}`)}
+              Icon={Megaphone}
+            />
+          )}
+        </ul>
+      </section>
 
       <section className="dash-panel staff-activity-panel" aria-labelledby="teacher-activity">
         <div className="dash-panel-head">

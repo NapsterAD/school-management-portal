@@ -13,7 +13,7 @@
    ```
 
 3. Open the URL printed by Vite. Use **Use demo credentials** on the sign-in screen or see the [project README](../../README.md#demo-portal-credentials). Use fictional records for development and screenshots.
-4. Before opening a PR, run `npm run build`. Then start `npm run preview` and check the built app at the URL Vite prints. Use a fresh browser profile when you need the seeded demo records. Existing browser storage can otherwise influence the result.
+4. Before opening a PR, run `npm test` and `npm run build`. Then start `npm run preview` and check the built app at the URL Vite prints. Use a fresh browser profile when you need the seeded demo records. Existing browser storage can otherwise influence the result.
 
 ## Contribute through an issue and pull request
 
@@ -55,6 +55,9 @@ Open a PR from the fork branch to **Priyanshu-Sinha176/school-management-portal 
 | Public family information | On Admissions, confirm every field has a visible and programmatic label. The form should prepare an email draft and explicitly state that the website has not sent it. On Calendar, download the `.ics` file and check its event titles and dates. On Public information, distinguish available content from documents marked pending. |
 | Parent demo | Open `/portal`, sign in as Parent, and confirm the dashboard, homework, attendance, fee details, and announcements can be opened. |
 | Teacher demo | Open `/portal?role=teacher`, sign in as Teacher, and confirm the roster, attendance, homework, and announcements can be opened. Verify a saved absence after navigating away and after reload. |
+| Operations prototype | Open `/operations` signed out and confirm it requests sign-in. Sign in as Administrator and open every module, record review, Back/Forward, save state, reload persistence, and all document types. Confirm synthetic-data labels remain visible. |
+| Least-privilege roles | Sign in once as Admissions, Accounts, Transport, HR, Security, Analyst, and Teacher. Confirm each account sees only its permitted modules; Analyst cannot write; HR/Accounts cannot open gate passes; Security cannot open salary documents. |
+| Operations recovery | Block browser storage and confirm a save reports failure instead of success. Confirm the app error boundary offers Reload and School website without clearing saved demo data. |
 | Staff data views | On Students, Homework, and Announcements, change a saved view and refresh to confirm it persists. Search the view, open a CSV export, and confirm the downloaded rows match the visible result. Select a roster row and use the bulk export. |
 | Family and staff modes | Confirm the teacher shell carries `.portal-staff`, neutral surfaces, compact tables, and operational navigation. Confirm the parent shell keeps the original family presentation. Check both at 390 px, then confirm the staff pages have no page-level horizontal overflow at 320 px. |
 | Mobile and keyboard | At about 390 px and at 200% browser zoom, check that key actions remain reachable. Use Tab, Enter, and Escape to check visible focus, navigation, and dialogs. |

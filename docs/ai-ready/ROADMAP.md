@@ -76,6 +76,8 @@ The goal is a portal that families can use to find timely information and teache
 
 **Status** Planned. Requires maintainer decisions and a separate production readiness review.
 
+**Local prototype completed** Staff subroles, least-privilege navigation, protected document views, browser-local operation reviews, audit activity, analyst read-only reporting, visible storage failures, and an app recovery boundary are implemented with fictional data. These flows validate product navigation only; they do not satisfy the production acceptance below.
+
 - Agree on the backend, identity provider, hosting, data owner, and minimum student fields. Document how parent-child and teacher-class relationships are assigned and managed.
 - Use server-side authentication and authorization for each record and write action. Store attendance, assignments, and notices centrally. Test authorized and unauthorized access for each role with synthetic records.
 - Define how staff handle approved data, retention, backups, recovery, audit events, and support. Keep credentials and real student records out of the repository, demo browser storage, screenshots, and test data.

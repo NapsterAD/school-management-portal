@@ -1,37 +1,57 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CalendarCheck, Check, Eye, EyeOff, GraduationCap, Mail, Megaphone, Users } from 'lucide-react';
+import {
+  ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, CalendarCheck, Check, ClipboardList,
+  Eye, EyeOff, GraduationCap, Mail, Megaphone, ShieldCheck, Users,
+} from 'lucide-react';
 import SchoolBrand from '../SchoolBrand.jsx';
 import { SCHOOL_EMAIL } from '../school.js';
+import campusImage from '../assets/northstar-campus-photo.webp';
+import { credentialsMatch, getDemoAccount, STAFF_ROLES } from '../auth/demoAuth.js';
 import './portal-forms.css';
 
 const accounts = {
   parent: {
     label: 'Parent',
-    email: 'parent@northstar.edu',
-    password: 'parent123',
-    name: 'Ritika Kumar',
     Icon: Users,
+    features: [
+      [CalendarCheck, 'Attendance and linked-student records'],
+      [BookOpen, 'Homework and upcoming deadlines'],
+      [Megaphone, 'School notices and announcements'],
+    ],
   },
   teacher: {
     label: 'Teacher',
-    email: 'teacher@northstar.edu',
-    password: 'teacher123',
-    name: 'Arjun Mehta',
     Icon: GraduationCap,
+    features: [
+      [CalendarCheck, 'Attendance and class records'],
+      [BookOpen, 'Homework and academic tools'],
+      [Megaphone, 'Class announcements'],
+    ],
+  },
+  staff: {
+    label: 'Staff',
+    Icon: BriefcaseBusiness,
+    features: [
+      [ClipboardList, 'Admissions and operational queues'],
+      [GraduationCap, 'Learning and examination workflows'],
+      [ShieldCheck, 'Role-based school administration'],
+    ],
   },
 };
 
 export default function PortalLogin({ onLogin }) {
-  const [role, setRole] = useState(() =>
-    new URLSearchParams(window.location.search).get('role') === 'teacher' ? 'teacher' : 'parent',
-  );
+  const [role, setRole] = useState(() => {
+    const requestedRole = new URLSearchParams(window.location.search).get('role');
+    return accounts[requestedRole] ? requestedRole : 'parent';
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState('');
   const [demoFilled, setDemoFilled] = useState(false);
+  const [staffRole, setStaffRole] = useState('admin');
   const signIn = useRef(null);
-  const account = accounts[role];
+  const account = { ...accounts[role], ...getDemoAccount(role, staffRole) };
 
   function chooseRole(value) {
     setRole(value);
@@ -52,11 +72,12 @@ export default function PortalLogin({ onLogin }) {
 
   function submit(event) {
     event.preventDefault();
-    if (email.trim().toLowerCase() !== account.email || password !== account.password) {
+    if (!credentialsMatch(role, staffRole, email, password)) {
       setError(`Those details didn’t match the ${account.label.toLowerCase()} demo account. Use the demo credentials below and try again.`);
       return;
     }
-    onLogin({ role, email: account.email, name: account.name });
+    const started = onLogin({ role, staffRole: account.staffRole, roleLabel: account.roleLabel, email: account.email, name: account.name });
+    if (started === false) setError('The browser could not start this demo session. Check storage permissions and try again.');
   }
 
   return (
@@ -69,13 +90,12 @@ export default function PortalLogin({ onLogin }) {
       </header>
 
       <div className="portal-login-layout">
-        <section className="portal-login-preview" aria-labelledby="portal-preview-title">
-          <span className="portal-login-preview-icon"><GraduationCap size={34} aria-hidden="true" /></span>
-          <h2 id="portal-preview-title">Northstar school portal</h2>
+        <section className="portal-login-preview" aria-label="Portal features">
+          <img src={campusImage} width="1440" height="810" alt="" />
           <ul>
-            <li><CalendarCheck size={19} aria-hidden="true" /> Attendance and class records</li>
-            <li><BookOpen size={19} aria-hidden="true" /> Homework and deadlines</li>
-            <li><Megaphone size={19} aria-hidden="true" /> School announcements</li>
+            {account.features.map(([Icon, label]) => (
+              <li key={label}><Icon size={19} aria-hidden="true" /> {label}</li>
+            ))}
           </ul>
         </section>
         <section className="portal-login-card" aria-labelledby="portal-login-heading">
@@ -105,6 +125,25 @@ export default function PortalLogin({ onLogin }) {
               </div>
             </fieldset>
 
+            {role === 'staff' && (
+              <div className="portal-form-field">
+                <label htmlFor="portal-staff-role">Staff workspace</label>
+                <select
+                  id="portal-staff-role"
+                  value={staffRole}
+                  onChange={event => {
+                    setStaffRole(event.target.value);
+                    setEmail('');
+                    setPassword('');
+                    setError('');
+                    setDemoFilled(false);
+                  }}
+                >
+                  {STAFF_ROLES.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+                </select>
+              </div>
+            )}
+
             <div className="portal-form-field">
               <label htmlFor="portal-email">Email address</label>
               <input
@@ -113,6 +152,8 @@ export default function PortalLogin({ onLogin }) {
                 name="email"
                 type="email"
                 value={email}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'portal-sign-in-error' : undefined}
                 onChange={event => {
                   setEmail(event.target.value);
                   setError('');
@@ -130,6 +171,8 @@ export default function PortalLogin({ onLogin }) {
                   name="password"
                   type={passwordVisible ? 'text' : 'password'}
                   value={password}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? 'portal-sign-in-error' : undefined}
                   onChange={event => {
                     setPassword(event.target.value);
                     setError('');
@@ -147,7 +190,7 @@ export default function PortalLogin({ onLogin }) {
               </div>
             </div>
 
-            {error && <p className="portal-form-error" role="alert">{error}</p>}
+            {error && <p id="portal-sign-in-error" className="portal-form-error" role="alert">{error}</p>}
             <button className="portal-form-button portal-form-primary" type="submit" ref={signIn}>
               Sign in as {account.label}
               <ArrowRight size={18} aria-hidden="true" />
@@ -155,11 +198,8 @@ export default function PortalLogin({ onLogin }) {
           </form>
 
           <div className="portal-demo">
-            <strong>Try the {account.label.toLowerCase()} demo</strong>
-            <p>Explore the portal with sample records.</p>
-            <button className="portal-form-button portal-form-secondary" type="button" onClick={useDemoCredentials}>
-              Use demo credentials
-            </button>
+            <div><strong>Try the {account.label.toLowerCase()} demo</strong><p>Explore the {role === 'staff' ? 'operations workspace' : 'portal'} with sample records.</p></div>
+            <button className="portal-form-button portal-form-secondary" type="button" onClick={useDemoCredentials}>Use demo credentials</button>
             <p className="portal-demo-feedback" role="status">
               {demoFilled ? 'Demo credentials filled. Select Sign in to continue.' : ''}
             </p>
